@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Meu Controle Financeiro</title>
+<style>
+:root{--bg:#f1f3f9;--card:#fff;--tx:#1a1d29;--mut:#6b7185;--bd:#e4e7f0;--in:#12a150;--out:#e5484d;--ac:#6d5dfc;--ac2:#3b82f6;--sh:0 6px 24px rgba(40,50,100,.08);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1017;--card:#181b26;--tx:#eef0f7;--mut:#979db3;--bd:#272b3a;--in:#3ddc84;--out:#ff7b80;--sh:0 6px 24px rgba(0,0,0,.35)}}
+:root[data-theme="dark"]{--bg:#0e1017;--card:#181b26;--tx:#eef0f7;--mut:#979db3;--bd:#272b3a;--in:#3ddc84;--out:#ff7b80;--sh:0 6px 24px rgba(0,0,0,.35)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:16px 16px 40px}
+.hero{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;border-radius:22px;padding:22px;box-shadow:0 12px 32px rgba(80,90,230,.35);margin-bottom:16px}
+.hero small{opacity:.85;font-size:14px}
+.saldo{font-size:40px;font-weight:800;letter-spacing:-1px;margin:2px 0 14px}
+.pills{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pill{background:rgba(255,255,255,.18);border-radius:14px;padding:10px 12px}
+.pill b{display:block;font-size:17px}
+.hero label{color:#fff;opacity:.9;margin-top:16px}
+.hero input{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);color:#fff}
+.hero input::placeholder{color:rgba(255,255,255,.7)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:18px;margin-bottom:16px;box-shadow:var(--sh)}
+h2{font-size:17px;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+.mut{color:var(--mut);font-size:13px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.in{color:var(--in)}.out{color:var(--out)}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+input,select,button{font:inherit;width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);outline:none}
+input:focus,select:focus{border-color:var(--ac)}
+button{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;border:0;font-weight:700;cursor:pointer;margin-top:14px}
+button:active{transform:scale(.98)}
+button.sec{background:transparent;color:var(--mut);border:1px solid var(--bd);font-weight:500}
+.seg{display:flex;gap:8px;background:var(--bg);padding:4px;border-radius:14px;border:1px solid var(--bd)}
+.seg button{margin:0;padding:9px;background:transparent;color:var(--mut);box-shadow:none}
+.seg button.on.i{background:var(--in);color:#fff}
+.seg button.on.o{background:var(--out);color:#fff}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--bd)}
+.row:last-child{border:0}
+.ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:18px;flex:none;background:color-mix(in srgb,var(--c) 15%,transparent);color:var(--c)}
+.lf{display:flex;gap:12px;align-items:center;min-width:0}
+.lf b{display:block;overflow:hidden;text-overflow:ellipsis}
+.rt{display:flex;align-items:center;gap:4px;font-weight:700;white-space:nowrap}
+.x{width:auto;background:transparent;color:var(--mut);border:0;margin:0;padding:4px 8px;font-size:16px;font-weight:400}
+.tag{font-size:11px;background:var(--bg);border:1px solid var(--bd);border-radius:99px;padding:1px 8px;color:var(--mut);margin-left:6px}
+.empty{color:var(--mut);text-align:center;padding:18px 0}
+[hidden]{display:none!important}
+#auth{max-width:420px;margin:0 auto;padding:40px 16px}
+#auth h1{text-align:center;font-size:26px;margin:0 0 4px}
+#auth p{text-align:center;color:var(--mut);margin:0 0 18px}
+.err{color:var(--out);font-size:14px;min-height:20px;margin-top:10px}
+.sair{width:auto!important;margin:0!important;padding:5px 12px!important;background:rgba(255,255,255,.22)!important;font-size:13px}
+.ok{color:var(--in);font-size:14px;min-height:20px;margin-top:10px}
+</style>
+</head>
+<body>
+<div id="auth">
+  <h1>💰 Controle Financeiro</h1>
+  <p>Entre ou crie sua conta para ver seus dados</p>
+  <div class="card">
+    <div class="seg">
+      <button id="tlogin" type="button" class="on i">Entrar</button>
+      <button id="tcria" type="button">Criar conta</button>
+    </div>
+    <label for="unome">Nome de usuário</label>
+    <input id="unome" autocomplete="username" autocapitalize="none">
+    <label for="usenha">Senha</label>
+    <input id="usenha" type="password" autocomplete="current-password">
+    <div id="cwrap" hidden>
+      <label for="usenha2">Repita a senha</label>
+      <input id="usenha2" type="password" autocomplete="new-password">
+    </div>
+    <div class="err" id="err" role="alert"></div>
+    <button id="ok" type="button">Entrar</button>
+  </div>
+</div>
+<main id="app" hidden>
+<div class="hero">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+    <small>Saldo atual</small>
+    <span><small id="quem"></small> <button id="sair" type="button" class="sair">Sair</button></span>
+  </div>
+  <div class="saldo" id="saldo">R$ 0,00</div>
+  <div class="pills">
+    <div class="pill"><small>⬆ Entradas</small><b id="tin">R$ 0,00</b></div>
+    <div class="pill"><small>⬇ Saídas</small><b id="tout">R$ 0,00</b></div>
+  </div>
+  <label for="inicial">Quanto dinheiro eu tenho hoje (saldo inicial)</label>
+  <input id="inicial" type="number" step="0.01" inputmode="decimal" placeholder="0,00">
+</div>
+
+<div class="card">
+  <h2>➕ Novo lançamento</h2>
+  <div class="seg">
+    <button id="bin" type="button" class="on i">Entrada</button>
+    <button id="bout" type="button">Saída</button>
+  </div>
+  <label for="desc">Descrição</label>
+  <input id="desc" placeholder="Ex.: Salário, mercado, lanche">
+  <div class="grid">
+    <div><label for="valor">Valor (R$)</label><input id="valor" type="number" step="0.01" inputmode="decimal" placeholder="0,00"></div>
+    <div><label for="data">Data</label><input id="data" type="date"></div>
+  </div>
+  <button id="add" type="button">Adicionar</button>
+</div>
+
+<div class="card">
+  <h2>🔁 Entradas e saídas fixas</h2>
+  <div class="mut" style="margin-bottom:6px">Ex.: mesada, salário, aluguel. O valor é lançado sozinho a cada período.</div>
+  <div class="seg">
+    <button id="fin" type="button" class="on i">Entrada fixa</button>
+    <button id="fout" type="button">Saída fixa</button>
+  </div>
+  <label for="fdesc">Descrição</label>
+  <input id="fdesc" placeholder="Ex.: Mesada">
+  <div class="grid">
+    <div><label for="fvalor">Valor (R$)</label><input id="fvalor" type="number" step="0.01" inputmode="decimal" placeholder="0,00"></div>
+    <div><label for="ffreq">Repete</label><select id="ffreq"><option value="m">Todo mês</option><option value="s">Toda semana</option></select></div>
+  </div>
+  <label for="fini">Começa em (define o dia do mês ou da semana)</label>
+  <input id="fini" type="date">
+  <button id="fadd" type="button">Adicionar fixa</button>
+  <div id="fixas" style="margin-top:8px"></div>
+</div>
+
+<div class="card">
+  <h2>📒 Histórico</h2>
+  <select id="mes"></select>
+  <div id="lista"></div>
+  <button class="sec" id="limpar" type="button">Apagar todos os dados</button>
+</div>
+<div class="card">
+  <h2>👤 Minha conta</h2>
+  <label for="cnome">Novo nome de usuário</label>
+  <input id="cnome" autocapitalize="none" placeholder="Deixe vazio para manter o atual">
+  <label for="cnova">Nova senha</label>
+  <input id="cnova" type="password" autocomplete="new-password" placeholder="Deixe vazio para manter a atual">
+  <label for="catual">Senha atual (obrigatória para salvar)</label>
+  <input id="catual" type="password" autocomplete="current-password">
+  <div class="err" id="cmsg" role="alert"></div>
+  <button id="csalvar" type="button">Salvar alterações</button>
+</div>
+</main>
+
+<script>
+function iniciar(nome,dadosIniciais){
+$("quem").textContent="Olá, "+nome;
+var estado={inicial:0,itens:[],fixas:[]};
+estado={inicial:0,itens:[],fixas:[]};
+var tipo="in",ftipo="in",mesSel="todos";
+var p=dadosIniciais;if(p&&Array.isArray(p.itens)){estado=p;if(!Array.isArray(estado.fixas))estado.fixas=[];}
+var tm;function salvar(){var tk=TOKEN,snap=estado;clearTimeout(tm);tm=setTimeout(function(){api("salvarDados",{dados:snap},tk).catch(function(){});},400);}
+function $(id){return document.getElementById(id);}
+function brl(v){return v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});}
+function pad(n){return String(n).padStart(2,"0");}
+function iso(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
+function hoje(){return iso(new Date());}
+function parse(s){var a=s.split("-");return new Date(+a[0],+a[1]-1,+a[2]);}
+function fmtData(s){var a=s.split("-");return a[2]+"/"+a[1]+"/"+a[0];}
+function nomeMes(m){var a=m.split("-");var n=new Date(+a[0],+a[1]-1,1).toLocaleDateString("pt-BR",{month:"long",year:"numeric"});return n.charAt(0).toUpperCase()+n.slice(1);}
+function ocorrencias(f){
+  var out=[],h=hoje(),d0=parse(f.inicio),n=0;
+  if(f.freq==="s"){
+    for(var d=new Date(d0);iso(d)<=h&&n<1500;d.setDate(d.getDate()+7),n++){out.push(iso(d));}
+  }else{
+    var dia=d0.getDate();
+    for(var k=0;n<400;k++,n++){
+      var base=new Date(d0.getFullYear(),d0.getMonth()+k,1);
+      var ult=new Date(base.getFullYear(),base.getMonth()+1,0).getDate();
+      var dt=new Date(base.getFullYear(),base.getMonth(),Math.min(dia,ult));
+      if(iso(dt)>h)break;
+      out.push(iso(dt));
+    }
+  }
+  return out;
+}
+function todos(){
+  var lista=estado.itens.map(function(i){return i;});
+  estado.fixas.forEach(function(f){
+    ocorrencias(f).forEach(function(dt){lista.push({id:"f"+f.id+dt,tipo:f.tipo,desc:f.desc,valor:f.valor,data:dt,auto:true});});
+  });
+  return lista;
+}
+function render(){
+  var all=todos();
+  var set={};set[hoje().slice(0,7)]=1;all.forEach(function(i){set[i.data.slice(0,7)]=1;});
+  var ms=Object.keys(set).sort().reverse();
+  if(mesSel!=="todos"&&ms.indexOf(mesSel)<0)mesSel="todos";
+  $("mes").innerHTML='<option value="todos">Todos os meses</option>'+ms.map(function(m){return '<option value="'+m+'">'+nomeMes(m)+'</option>';}).join("");
+  $("mes").value=mesSel;
+  var ent=0,sai=0;
+  all.forEach(function(i){if(i.tipo==="in")ent+=i.valor;else sai+=i.valor;});
+  $("saldo").textContent=brl(estado.inicial+ent-sai);
+  $("tin").textContent=brl(ent);$("tout").textContent=brl(sai);
+
+  var fx=$("fixas");fx.innerHTML="";
+  estado.fixas.forEach(function(f){
+    fx.appendChild(linha(f.tipo,"🔁",f.desc,(f.freq==="s"?"Toda semana":"Todo mês")+" · desde "+fmtData(f.inicio),f.valor,function(){
+      estado.fixas=estado.fixas.filter(function(k){return k.id!==f.id;});salvar();render();
+    },false));
+  });
+
+  var itens=all.filter(function(i){return mesSel==="todos"||i.data.slice(0,7)===mesSel;})
+    .sort(function(a,b){return a.data<b.data?1:a.data>b.data?-1:0;});
+  var box=$("lista");box.innerHTML="";
+  if(!itens.length){box.innerHTML='<div class="empty">Nenhum lançamento ainda.</div>';return;}
+  itens.forEach(function(i){
+    box.appendChild(linha(i.tipo,i.tipo==="in"?"⬆":"⬇",i.desc,fmtData(i.data),i.valor,i.auto?null:function(){
+      estado.itens=estado.itens.filter(function(k){return k.id!==i.id;});salvar();render();
+    },i.auto));
+  });
+}
+function linha(tipo,icone,titulo,sub,valor,onDel,auto){
+  var r=document.createElement("div");r.className="row";
+  var cor=tipo==="in"?"var(--in)":"var(--out)";
+  var l=document.createElement("div");l.className="lf";
+  var ic=document.createElement("div");ic.className="ic";ic.style.setProperty("--c",cor);ic.textContent=icone;
+  var t=document.createElement("div");t.style.minWidth="0";
+  var b=document.createElement("b");b.textContent=titulo;
+  if(auto){var tg=document.createElement("span");tg.className="tag";tg.textContent="fixa";b.appendChild(tg);}
+  var m=document.createElement("span");m.className="mut";m.textContent=sub;
+  t.appendChild(b);t.appendChild(m);l.appendChild(ic);l.appendChild(t);
+  var rt=document.createElement("div");rt.className="rt";
+  var v=document.createElement("span");v.style.color=cor;v.textContent=(tipo==="in"?"+ ":"− ")+brl(valor);
+  rt.appendChild(v);
+  if(onDel){var x=document.createElement("button");x.className="x";x.type="button";x.textContent="✕";x.setAttribute("aria-label","Remover");x.onclick=onDel;rt.appendChild(x);}
+  r.appendChild(l);r.appendChild(rt);return r;
+}
+function seg(a,b,setter){
+  $(a).onclick=function(){setter("in");$(a).className="on i";$(b).className="";};
+  $(b).onclick=function(){setter("out");$(b).className="on o";$(a).className="";};
+}
+seg("bin","bout",function(t){tipo=t;});
+seg("fin","fout",function(t){ftipo=t;});
+$("bin").className="on i";$("bout").className="";$("fin").className="on i";$("fout").className="";
+$("data").value=hoje();$("fini").value=hoje();
+$("inicial").value=estado.inicial||"";
+$("inicial").oninput=function(){estado.inicial=parseFloat(this.value)||0;salvar();render();};
+$("mes").onchange=function(){mesSel=this.value;render();};
+$("add").onclick=function(){
+  var v=parseFloat($("valor").value),d=$("desc").value.trim();
+  if(!v||v<=0){$("valor").focus();return;}
+  estado.itens.push({id:Date.now(),tipo:tipo,desc:d||(tipo==="in"?"Entrada":"Saída"),valor:v,data:$("data").value||hoje()});
+  $("desc").value="";$("valor").value="";salvar();render();
+};
+$("fadd").onclick=function(){
+  var v=parseFloat($("fvalor").value),d=$("fdesc").value.trim();
+  if(!v||v<=0){$("fvalor").focus();return;}
+  estado.fixas.push({id:Date.now(),tipo:ftipo,desc:d||(ftipo==="in"?"Entrada fixa":"Saída fixa"),valor:v,freq:$("ffreq").value,inicio:$("fini").value||hoje()});
+  $("fdesc").value="";$("fvalor").value="";salvar();render();
+};
+$("limpar").onclick=function(){
+  if(confirm("Apagar todos os dados e zerar o saldo?")){estado={inicial:0,itens:[],fixas:[]};$("inicial").value="";salvar();render();}
+};
+$("inicial").value=estado.inicial||"";
+render();
+}
+
+/* ---- Conta (servidor) ---- */
+var TK="cf:token",TOKEN=null,modo="login";
+try{TOKEN=localStorage.getItem(TK);}catch(e){}
+function $(id){return document.getElementById(id);}
+async function api(acao,corpo,tk){
+  var h={"Content-Type":"application/json"},t=tk||TOKEN;if(t)h.Authorization="Bearer "+t;
+  var r=await fetch("/api",{method:"POST",headers:h,body:JSON.stringify(Object.assign({acao:acao},corpo||{}))});
+  var j={};try{j=await r.json();}catch(e){}
+  if(!r.ok){var e=new Error(j.erro||"Erro de conexão");e.status=r.status;throw e;}
+  return j;
+}
+function guardaToken(t){TOKEN=t;try{localStorage.setItem(TK,t);}catch(e){}}
+async function abrir(){
+  var me=await api("eu");
+  $("auth").hidden=true;$("app").hidden=false;
+  iniciar(me.nome,me.dados);
+}
+function mostraLogin(){
+  TOKEN=null;try{localStorage.removeItem(TK);}catch(e){}
+  $("app").hidden=true;$("auth").hidden=false;
+  $("usenha").value="";$("usenha2").value="";$("err").textContent="";
+}
+function setModo(m){
+  modo=m;$("cwrap").hidden=m!=="cria";
+  $("tlogin").className=m==="login"?"on i":"";$("tcria").className=m==="cria"?"on i":"";
+  $("ok").textContent=m==="login"?"Entrar":"Criar conta";
+  $("usenha").autocomplete=m==="login"?"current-password":"new-password";
+  $("err").textContent="";
+}
+$("tlogin").onclick=function(){setModo("login");};
+$("tcria").onclick=function(){setModo("cria");};
+$("sair").onclick=mostraLogin;
+$("ok").onclick=async function(){
+  var nome=$("unome").value.trim(),senha=$("usenha").value,e=$("err");
+  e.textContent="";
+  if(!nome||!senha){e.textContent="Preencha nome e senha.";return;}
+  if(modo==="cria"){
+    if(senha.length<6){e.textContent="Use uma senha com pelo menos 6 caracteres.";return;}
+    if(senha!==$("usenha2").value){e.textContent="As senhas não conferem.";return;}
+  }
+  $("ok").disabled=true;
+  try{var r=await api(modo==="cria"?"registrar":"entrar",{nome:nome,senha:senha});guardaToken(r.token);await abrir();}
+  catch(x){e.textContent=x.message;}
+  $("ok").disabled=false;
+};
+$("csalvar").onclick=async function(){
+  var m=$("cmsg"),nn=$("cnome").value.trim(),ns=$("cnova").value,sa=$("catual").value;
+  m.className="err";m.textContent="";
+  if(!sa){m.textContent="Informe sua senha atual.";return;}
+  if(!nn&&!ns){m.textContent="Preencha o novo nome e/ou a nova senha.";return;}
+  try{
+    var r=await api("alterarPerfil",{senhaAtual:sa,novoNome:nn||undefined,novaSenha:ns||undefined});
+    guardaToken(r.token);$("quem").textContent="Olá, "+r.nome;
+    $("cnome").value="";$("cnova").value="";$("catual").value="";
+    m.className="ok";m.textContent="Dados atualizados!";
+  }catch(x){m.textContent=x.message;}
+};
+["unome","usenha","usenha2"].forEach(function(id){$(id).addEventListener("keydown",function(ev){if(ev.key==="Enter")$("ok").click();});});
+if(TOKEN){abrir().catch(function(x){if(x.status===401)mostraLogin();else $("err").textContent="Sem conexão com o servidor.";});}
+</script>
+</body>
+</html>

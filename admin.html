@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Admin · Controle Financeiro</title>
+<style>
+:root{--bg:#f1f3f9;--card:#fff;--tx:#1a1d29;--mut:#6b7185;--bd:#e4e7f0;--out:#e5484d;--ac:#6d5dfc;--ac2:#3b82f6;--sh:0 6px 24px rgba(40,50,100,.08)}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1017;--card:#181b26;--tx:#eef0f7;--mut:#979db3;--bd:#272b3a;--out:#ff7b80;--sh:0 6px 24px rgba(0,0,0,.35)}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:24px 16px}
+h1{font-size:22px;margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:18px;box-shadow:var(--sh);margin-bottom:16px}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+input,button{font:inherit;width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)}
+button{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;border:0;font-weight:700;cursor:pointer;margin-top:14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.top button{width:auto;margin:0;padding:7px 14px;background:transparent;color:var(--mut);border:1px solid var(--bd);font-weight:500}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--bd)}
+.row:last-child{border:0}.row b{display:block;overflow-wrap:anywhere}
+.mut{color:var(--mut);font-size:13px}
+.del{width:auto;margin:0;padding:7px 14px;background:transparent;color:var(--out);border:1px solid var(--out);font-weight:600}
+.err{color:var(--out);font-size:14px;min-height:20px;margin-top:10px}
+</style>
+</head>
+<body>
+<main>
+<div id="login" class="card" style="max-width:420px;margin:40px auto">
+  <h1>🔒 Painel admin</h1>
+  <label for="u">Usuário</label><input id="u" autocomplete="username" autocapitalize="none">
+  <label for="s">Senha</label><input id="s" type="password" autocomplete="current-password">
+  <div class="err" id="err" role="alert"></div>
+  <button id="ok" type="button">Entrar</button>
+</div>
+<div id="painel" hidden>
+  <div class="top"><h1>👥 Contas cadastradas</h1><button id="sair" type="button">Sair</button></div>
+  <div class="card"><div class="mut" id="cont"></div><div id="lista"></div></div>
+</div>
+</main>
+<script>
+var TK="cf:admin",TOKEN=null;
+try{TOKEN=sessionStorage.getItem(TK);}catch(e){}
+function $(id){return document.getElementById(id);}
+async function api(acao,corpo){
+  var h={"Content-Type":"application/json"};if(TOKEN)h.Authorization="Bearer "+TOKEN;
+  var r=await fetch("/api",{method:"POST",headers:h,body:JSON.stringify(Object.assign({acao:acao},corpo||{}))});
+  var j={};try{j=await r.json();}catch(e){}
+  if(!r.ok){var e=new Error(j.erro||"Erro de conexão");e.status=r.status;throw e;}
+  return j;
+}
+function sair(){TOKEN=null;try{sessionStorage.removeItem(TK);}catch(e){}$("painel").hidden=true;$("login").hidden=false;$("s").value="";}
+async function carregar(){
+  var r=await api("adminListar");
+  $("login").hidden=true;$("painel").hidden=false;
+  var us=r.usuarios;$("cont").textContent=us.length+(us.length===1?" conta":" contas");
+  var box=$("lista");box.innerHTML="";
+  if(!us.length){box.innerHTML='<div class="mut" style="padding:14px 0">Nenhuma conta criada ainda.</div>';return;}
+  us.forEach(function(u){
+    var row=document.createElement("div");row.className="row";
+    var l=document.createElement("div");
+    var b=document.createElement("b");b.textContent=u.nome;
+    var m=document.createElement("span");m.className="mut";m.textContent="Criada em "+new Date(u.criado).toLocaleString("pt-BR");
+    l.appendChild(b);l.appendChild(m);
+    var d=document.createElement("button");d.className="del";d.type="button";d.textContent="Excluir";
+    d.onclick=async function(){
+      if(!confirm('Excluir a conta "'+u.nome+'" e todos os dados dela? Isso não pode ser desfeito.'))return;
+      try{await api("adminExcluir",{id:u.id});await carregar();}catch(e){alert(e.message);}
+    };
+    row.appendChild(l);row.appendChild(d);box.appendChild(row);
+  });
+}
+$("ok").onclick=async function(){
+  $("err").textContent="";
+  try{var r=await api("adminEntrar",{usuario:$("u").value,senha:$("s").value});
+    TOKEN=r.token;try{sessionStorage.setItem(TK,TOKEN);}catch(e){}await carregar();
+  }catch(e){$("err").textContent=e.message;}
+};
+["u","s"].forEach(function(id){$(id).addEventListener("keydown",function(ev){if(ev.key==="Enter")$("ok").click();});});
+$("sair").onclick=sair;
+if(TOKEN)carregar().catch(sair);
+</script>
+</body>
+</html>
