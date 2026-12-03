@@ -27,45 +27,51 @@ button{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;border
 </head>
 <body>
 <main>
+<div class="top" style="margin-bottom:12px"><span></span><select id="idioma" style="width:auto;padding:7px 10px"><option value="pt">🇧🇷 Português</option><option value="en">🇺🇸 English</option></select></div>
 <div id="login" class="card" style="max-width:420px;margin:40px auto">
-  <h1>🔒 Painel admin</h1>
-  <label for="u">Usuário</label><input id="u" autocomplete="username" autocapitalize="none">
-  <label for="s">Senha</label><input id="s" type="password" autocomplete="current-password">
+  <h1 id="tituloLogin">🔒 Painel admin</h1>
+  <label for="u" id="labelUser">Usuário</label><input id="u" autocomplete="username" autocapitalize="none">
+  <label for="s" id="labelPass">Senha</label><input id="s" type="password" autocomplete="current-password">
   <div class="err" id="err" role="alert"></div>
   <button id="ok" type="button">Entrar</button>
 </div>
 <div id="painel" hidden>
-  <div class="top"><h1>👥 Contas cadastradas</h1><button id="sair" type="button">Sair</button></div>
+  <div class="top"><h1 id="tituloPainel">👥 Contas cadastradas</h1><button id="sair" type="button">Sair</button></div>
   <div class="card"><div class="mut" id="cont"></div><div id="lista"></div></div>
 </div>
 </main>
 <script>
-var TK="cf:admin",TOKEN=null;
+var TK="cf:admin",TOKEN=null,LANG="pt";
+try{LANG=localStorage.getItem("cf:language")||"pt";}catch(e){}
+var TXT={pt:{loginTitle:"🔒 Painel admin",user:"Usuário",pass:"Senha",enter:"Entrar",panel:"👥 Contas cadastradas",logout:"Sair",account:"conta",accounts:"contas",none:"Nenhuma conta criada ainda.",created:"Criada em ",delete:"Excluir",confirm:`Excluir a conta "{name}" e todos os dados dela? Isso não pode ser desfeito.`,connection:"Erro de conexão"},en:{loginTitle:"🔒 Admin panel",user:"Username",pass:"Password",enter:"Log in",panel:"👥 Registered accounts",logout:"Log out",account:"account",accounts:"accounts",none:"No accounts have been created yet.",created:"Created on ",delete:"Delete",confirm:`Delete the account "{name}" and all its data? This cannot be undone.`,connection:"Connection error"}};
+function tr(k){return TXT[LANG][k]||TXT.pt[k]||k;}
+function applyLang(){document.documentElement.lang=LANG==="en"?"en":"pt-BR";$("idioma").value=LANG;$("tituloLogin").textContent=tr("loginTitle");$("labelUser").textContent=tr("user");$("labelPass").textContent=tr("pass");$("ok").textContent=tr("enter");$("tituloPainel").textContent=tr("panel");$("sair").textContent=tr("logout");if(!$("painel").hidden)carregar();}
+$("idioma").onchange=function(){LANG=this.value==="en"?"en":"pt";try{localStorage.setItem("cf:language",LANG);}catch(e){}applyLang();};
 try{TOKEN=sessionStorage.getItem(TK);}catch(e){}
 function $(id){return document.getElementById(id);}
 async function api(acao,corpo){
   var h={"Content-Type":"application/json"};if(TOKEN)h.Authorization="Bearer "+TOKEN;
   var r=await fetch("/api",{method:"POST",headers:h,body:JSON.stringify(Object.assign({acao:acao},corpo||{}))});
   var j={};try{j=await r.json();}catch(e){}
-  if(!r.ok){var e=new Error(j.erro||"Erro de conexão");e.status=r.status;throw e;}
+  if(!r.ok){var e=new Error(j.erro||tr("connection"));e.status=r.status;throw e;}
   return j;
 }
 function sair(){TOKEN=null;try{sessionStorage.removeItem(TK);}catch(e){}$("painel").hidden=true;$("login").hidden=false;$("s").value="";}
 async function carregar(){
   var r=await api("adminListar");
   $("login").hidden=true;$("painel").hidden=false;
-  var us=r.usuarios;$("cont").textContent=us.length+(us.length===1?" conta":" contas");
+  var us=r.usuarios;$("cont").textContent=us.length+" "+(us.length===1?tr("account"):tr("accounts"));
   var box=$("lista");box.innerHTML="";
-  if(!us.length){box.innerHTML='<div class="mut" style="padding:14px 0">Nenhuma conta criada ainda.</div>';return;}
+  if(!us.length){box.innerHTML='<div class="mut" style="padding:14px 0">'+tr("none")+'</div>';return;}
   us.forEach(function(u){
     var row=document.createElement("div");row.className="row";
     var l=document.createElement("div");
     var b=document.createElement("b");b.textContent=u.nome;
-    var m=document.createElement("span");m.className="mut";m.textContent="Criada em "+new Date(u.criado).toLocaleString("pt-BR");
+    var m=document.createElement("span");m.className="mut";m.textContent=tr("created")+new Date(u.criado).toLocaleString(LANG==="en"?"en-US":"pt-BR");
     l.appendChild(b);l.appendChild(m);
-    var d=document.createElement("button");d.className="del";d.type="button";d.textContent="Excluir";
+    var d=document.createElement("button");d.className="del";d.type="button";d.textContent=tr("delete");
     d.onclick=async function(){
-      if(!confirm('Excluir a conta "'+u.nome+'" e todos os dados dela? Isso não pode ser desfeito.'))return;
+      if(!confirm(tr("confirm").replace("{name}",u.nome)))return;
       try{await api("adminExcluir",{id:u.id});await carregar();}catch(e){alert(e.message);}
     };
     row.appendChild(l);row.appendChild(d);box.appendChild(row);
@@ -79,6 +85,7 @@ $("ok").onclick=async function(){
 };
 ["u","s"].forEach(function(id){$(id).addEventListener("keydown",function(ev){if(ev.key==="Enter")$("ok").click();});});
 $("sair").onclick=sair;
+applyLang();
 if(TOKEN)carregar().catch(sair);
 </script>
 </body>
