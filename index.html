@@ -52,6 +52,16 @@ button.sec{background:transparent;color:var(--mut);border:1px solid var(--bd);fo
 .err{color:var(--out);font-size:14px;min-height:20px;margin-top:10px}
 .sair{width:auto!important;margin:0!important;padding:5px 12px!important;background:rgba(255,255,255,.22)!important;font-size:13px}
 .ok{color:var(--in);font-size:14px;min-height:20px;margin-top:10px}
+.acoes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.ac{margin:0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 8px;background:var(--card);color:var(--tx);border:1px solid var(--bd);box-shadow:var(--sh);font-weight:600;font-size:14px}
+.ac .em{font-size:22px}
+.ac.pri{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;border:0}
+.sheet{border:0;padding:0;background:transparent;color:var(--tx);width:min(520px,calc(100% - 24px));max-height:calc(100% - 24px)}
+.sheet::backdrop{background:rgba(10,12,25,.55);backdrop-filter:blur(3px)}
+.sheet .card{margin:0;max-height:calc(100vh - 40px);overflow:auto}
+.sh{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.sh h2{margin:0}
+.fecha{width:auto;margin:0;padding:4px 10px;background:transparent;color:var(--mut);box-shadow:none;font-weight:400}
 </style>
 </head>
 <body>
@@ -87,12 +97,15 @@ button.sec{background:transparent;color:var(--mut);border:1px solid var(--bd);fo
     <div class="pill"><small data-i18n="income">⬆ Entradas</small><b id="tin">R$ 0,00</b></div>
     <div class="pill"><small data-i18n="expenses">⬇ Saídas</small><b id="tout">R$ 0,00</b></div>
   </div>
-  <label for="inicial" data-i18n="initialBalance">Quanto dinheiro eu tenho hoje (saldo inicial)</label>
-  <input id="inicial" type="number" step="0.01" inputmode="decimal" placeholder="0,00">
 </div>
 
-<div class="card">
-  <h2 data-i18n="newTransaction">➕ Novo lançamento</h2>
+<div class="acoes">
+  <button type="button" class="ac pri" data-abre="d-lanc"><span class="em">➕</span><b data-i18n="btnTransaction">Lançamento</b></button>
+  <button type="button" class="ac" data-abre="d-fixo"><span class="em">🔁</span><b data-i18n="btnRecurring">Fixos</b></button>
+  <button type="button" class="ac" data-abre="d-conta"><span class="em">👤</span><b data-i18n="btnAccount">Conta</b></button>
+</div>
+<dialog id="d-lanc" class="sheet"><div class="card">
+  <div class="sh"><h2 data-i18n="newTransaction">➕ Novo lançamento</h2><button type="button" class="fecha" aria-label="Fechar">✕</button></div>
   <div class="seg">
     <button id="bin" type="button" class="on i" data-i18n="incomeOne">Entrada</button>
     <button id="bout" type="button" data-i18n="expenseOne">Saída</button>
@@ -104,10 +117,10 @@ button.sec{background:transparent;color:var(--mut);border:1px solid var(--bd);fo
     <div><label for="data" data-i18n="date">Data</label><input id="data" type="date"></div>
   </div>
   <button id="add" type="button" data-i18n="add">Adicionar</button>
-</div>
+</div></dialog>
 
-<div class="card">
-  <h2 data-i18n="recurringTitle">🔁 Entradas e saídas fixas</h2>
+<dialog id="d-fixo" class="sheet"><div class="card">
+  <div class="sh"><h2 data-i18n="recurringTitle">🔁 Entradas e saídas fixas</h2><button type="button" class="fecha" aria-label="Fechar">✕</button></div>
   <div class="mut" style="margin-bottom:6px" data-i18n="recurringHelp">Ex.: mesada, salário, aluguel. O valor é lançado sozinho a cada período.</div>
   <div class="seg">
     <button id="fin" type="button" class="on i" data-i18n="fixedIncome">Entrada fixa</button>
@@ -123,16 +136,15 @@ button.sec{background:transparent;color:var(--mut);border:1px solid var(--bd);fo
   <input id="fini" type="date">
   <button id="fadd" type="button" data-i18n="addRecurring">Adicionar fixa</button>
   <div id="fixas" style="margin-top:8px"></div>
-</div>
+</div></dialog>
 
 <div class="card">
   <h2 data-i18n="history">📒 Histórico</h2>
   <select id="mes"></select>
   <div id="lista"></div>
-  <button class="sec" id="limpar" type="button" data-i18n="deleteAll">Apagar todos os dados</button>
 </div>
-<div class="card">
-  <h2 data-i18n="myAccount">👤 Minha conta</h2>
+<dialog id="d-conta" class="sheet"><div class="card">
+  <div class="sh"><h2 data-i18n="myAccount">👤 Minha conta</h2><button type="button" class="fecha" aria-label="Fechar">✕</button></div>
   <label for="cnome" data-i18n="newUsername">Novo nome de usuário</label>
   <input id="cnome" autocapitalize="none" data-i18n-placeholder="keepCurrentName" placeholder="Deixe vazio para manter o atual">
   <label for="cnova" data-i18n="newPassword">Nova senha</label>
@@ -141,7 +153,8 @@ button.sec{background:transparent;color:var(--mut);border:1px solid var(--bd);fo
   <input id="catual" type="password" autocomplete="current-password">
   <div class="err" id="cmsg" role="alert"></div>
   <button id="csalvar" type="button" data-i18n="saveChanges">Salvar alterações</button>
-</div>
+  <button class="sec" id="limpar" type="button" style="margin-top:22px" data-i18n="deleteAll">Apagar todos os dados</button>
+</div></dialog>
 </main>
 
 <script>
@@ -149,8 +162,8 @@ var LANG_KEY="cf:language";
 var LANG="pt";
 try{LANG=localStorage.getItem(LANG_KEY)||"pt";}catch(e){}
 var I18N={
-pt:{language:"Idioma",currentBalance:"Saldo atual",income:"⬆ Entradas",expenses:"⬇ Saídas",initialBalance:"Quanto dinheiro eu tenho hoje (saldo inicial)",newTransaction:"➕ Novo lançamento",incomeOne:"Entrada",expenseOne:"Saída",description:"Descrição",descriptionExample:"Ex.: Salário, mercado, lanche",amount:"Valor (R$)",date:"Data",add:"Adicionar",recurringTitle:"🔁 Entradas e saídas fixas",recurringHelp:"Ex.: mesada, salário, aluguel. O valor é lançado sozinho a cada período.",fixedIncome:"Entrada fixa",fixedExpense:"Saída fixa",allowanceExample:"Ex.: Mesada",repeats:"Repete",everyMonth:"Todo mês",everyWeek:"Toda semana",startsOn:"Começa em (define o dia do mês ou da semana)",addRecurring:"Adicionar fixa",history:"📒 Histórico",allMonths:"Todos os meses",deleteAll:"Apagar todos os dados",myAccount:"👤 Minha conta",newUsername:"Novo nome de usuário",keepCurrentName:"Deixe vazio para manter o atual",newPassword:"Nova senha",keepCurrentPassword:"Deixe vazio para manter a atual",currentPasswordRequired:"Senha atual (obrigatória para salvar)",saveChanges:"Salvar alterações",logout:"Sair",hello:"Olá",noTransactions:"Nenhum lançamento ainda.",fixedTag:"fixa",fillLogin:"Preencha nome e senha.",passwordMin:"Use uma senha com pelo menos 6 caracteres.",passwordMismatch:"As senhas não conferem.",enterCurrentPassword:"Informe sua senha atual.",fillProfileChange:"Preencha o novo nome e/ou a nova senha.",profileUpdated:"Dados atualizados!",serverConnection:"Sem conexão com o servidor.",deleteConfirm:"Apagar todos os dados e zerar o saldo?",remove:"Remover",login:"Entrar",createAccount:"Criar conta",repeatPassword:"Repita a senha",userName:"Nome de usuário",authSubtitle:"Entre ou crie sua conta para ver seus dados",passwordLabel:"Senha"},
- en:{language:"Language",currentBalance:"Current balance",income:"⬆ Income",expenses:"⬇ Expenses",initialBalance:"How much money do I have today (starting balance)",newTransaction:"➕ New transaction",incomeOne:"Income",expenseOne:"Expense",description:"Description",descriptionExample:"E.g. Salary, groceries, snack",amount:"Amount (R$)",date:"Date",add:"Add",recurringTitle:"🔁 Recurring income and expenses",recurringHelp:"E.g. allowance, salary, rent. The amount is added automatically each period.",fixedIncome:"Recurring income",fixedExpense:"Recurring expense",allowanceExample:"E.g. Allowance",repeats:"Repeats",everyMonth:"Every month",everyWeek:"Every week",startsOn:"Starts on (sets the day of the month or week)",addRecurring:"Add recurring",history:"📒 History",allMonths:"All months",deleteAll:"Delete all data",myAccount:"👤 My account",newUsername:"New username",keepCurrentName:"Leave blank to keep the current one",newPassword:"New password",keepCurrentPassword:"Leave blank to keep the current one",currentPasswordRequired:"Current password (required to save)",saveChanges:"Save changes",logout:"Log out",hello:"Hello",noTransactions:"No transactions yet.",fixedTag:"recurring",fillLogin:"Enter your username and password.",passwordMin:"Use a password with at least 6 characters.",passwordMismatch:"Passwords do not match.",enterCurrentPassword:"Enter your current password.",fillProfileChange:"Enter a new username and/or password.",profileUpdated:"Details updated!",serverConnection:"No connection to the server.",deleteConfirm:"Delete all data and reset the balance?",remove:"Remove",login:"Log in",createAccount:"Create account",repeatPassword:"Repeat password",userName:"Username",authSubtitle:"Log in or create an account to view your data",passwordLabel:"Password"}
+pt:{language:"Idioma",currentBalance:"Saldo atual",income:"⬆ Entradas",expenses:"⬇ Saídas",btnTransaction:"Lançamento",btnRecurring:"Fixos",btnAccount:"Conta",newTransaction:"➕ Novo lançamento",incomeOne:"Entrada",expenseOne:"Saída",description:"Descrição",descriptionExample:"Ex.: Salário, mercado, lanche",amount:"Valor (R$)",date:"Data",add:"Adicionar",recurringTitle:"🔁 Entradas e saídas fixas",recurringHelp:"Ex.: mesada, salário, aluguel. O valor é lançado sozinho a cada período.",fixedIncome:"Entrada fixa",fixedExpense:"Saída fixa",allowanceExample:"Ex.: Mesada",repeats:"Repete",everyMonth:"Todo mês",everyWeek:"Toda semana",startsOn:"Começa em (define o dia do mês ou da semana)",addRecurring:"Adicionar fixa",history:"📒 Histórico",allMonths:"Todos os meses",deleteAll:"Apagar todos os dados",myAccount:"👤 Minha conta",newUsername:"Novo nome de usuário",keepCurrentName:"Deixe vazio para manter o atual",newPassword:"Nova senha",keepCurrentPassword:"Deixe vazio para manter a atual",currentPasswordRequired:"Senha atual (obrigatória para salvar)",saveChanges:"Salvar alterações",logout:"Sair",hello:"Olá",noTransactions:"Nenhum lançamento ainda.",fixedTag:"fixa",fillLogin:"Preencha nome e senha.",passwordMin:"Use uma senha com pelo menos 6 caracteres.",passwordMismatch:"As senhas não conferem.",enterCurrentPassword:"Informe sua senha atual.",fillProfileChange:"Preencha o novo nome e/ou a nova senha.",profileUpdated:"Dados atualizados!",serverConnection:"Sem conexão com o servidor.",deleteConfirm:"Apagar todos os dados e zerar o saldo?",remove:"Remover",login:"Entrar",createAccount:"Criar conta",repeatPassword:"Repita a senha",userName:"Nome de usuário",authSubtitle:"Entre ou crie sua conta para ver seus dados",passwordLabel:"Senha"},
+ en:{language:"Language",currentBalance:"Current balance",income:"⬆ Income",expenses:"⬇ Expenses",btnTransaction:"Transaction",btnRecurring:"Recurring",btnAccount:"Account",newTransaction:"➕ New transaction",incomeOne:"Income",expenseOne:"Expense",description:"Description",descriptionExample:"E.g. Salary, groceries, snack",amount:"Amount (R$)",date:"Date",add:"Add",recurringTitle:"🔁 Recurring income and expenses",recurringHelp:"E.g. allowance, salary, rent. The amount is added automatically each period.",fixedIncome:"Recurring income",fixedExpense:"Recurring expense",allowanceExample:"E.g. Allowance",repeats:"Repeats",everyMonth:"Every month",everyWeek:"Every week",startsOn:"Starts on (sets the day of the month or week)",addRecurring:"Add recurring",history:"📒 History",allMonths:"All months",deleteAll:"Delete all data",myAccount:"👤 My account",newUsername:"New username",keepCurrentName:"Leave blank to keep the current one",newPassword:"New password",keepCurrentPassword:"Leave blank to keep the current one",currentPasswordRequired:"Current password (required to save)",saveChanges:"Save changes",logout:"Log out",hello:"Hello",noTransactions:"No transactions yet.",fixedTag:"recurring",fillLogin:"Enter your username and password.",passwordMin:"Use a password with at least 6 characters.",passwordMismatch:"Passwords do not match.",enterCurrentPassword:"Enter your current password.",fillProfileChange:"Enter a new username and/or password.",profileUpdated:"Details updated!",serverConnection:"No connection to the server.",deleteConfirm:"Delete all data and reset the balance?",remove:"Remove",login:"Log in",createAccount:"Create account",repeatPassword:"Repeat password",userName:"Username",authSubtitle:"Log in or create an account to view your data",passwordLabel:"Password"}
 };
 function locale(){return LANG==="en"?"en-US":"pt-BR";}
 function t(k){return (I18N[LANG]&&I18N[LANG][k])||I18N.pt[k]||k;}
@@ -162,6 +175,7 @@ var estado={inicial:0,itens:[],fixas:[]};
 estado={inicial:0,itens:[],fixas:[]};
 var tipo="in",ftipo="in",mesSel="todos";
 var p=dadosIniciais;if(p&&Array.isArray(p.itens)){estado=p;if(!Array.isArray(estado.fixas))estado.fixas=[];}
+if(estado.inicial){estado.itens.push({id:Date.now(),tipo:"in",desc:LANG==="en"?"Starting balance":"Saldo inicial",valor:estado.inicial,data:hoje()});estado.inicial=0;salvar();}
 var tm;function salvar(){var tk=TOKEN,snap=estado;clearTimeout(tm);tm=setTimeout(function(){api("salvarDados",{dados:snap},tk).catch(function(){});},400);}
 function $(id){return document.getElementById(id);}
 function brl(v){return v.toLocaleString(locale(),{style:"currency",currency:"BRL"});}
@@ -247,14 +261,12 @@ seg("bin","bout",function(t){tipo=t;});
 seg("fin","fout",function(t){ftipo=t;});
 $("bin").className="on i";$("bout").className="";$("fin").className="on i";$("fout").className="";
 $("data").value=hoje();$("fini").value=hoje();
-$("inicial").value=estado.inicial||"";
-$("inicial").oninput=function(){estado.inicial=parseFloat(this.value)||0;salvar();render();};
 $("mes").onchange=function(){mesSel=this.value;render();};
 $("add").onclick=function(){
   var v=parseFloat($("valor").value),d=$("desc").value.trim();
   if(!v||v<=0){$("valor").focus();return;}
   estado.itens.push({id:Date.now(),tipo:tipo,desc:d||(tipo==="in"?t("incomeOne"):t("expenseOne")),valor:v,data:$("data").value||hoje()});
-  $("desc").value="";$("valor").value="";salvar();render();
+  $("desc").value="";$("valor").value="";salvar();render();$("d-lanc").close();
 };
 $("fadd").onclick=function(){
   var v=parseFloat($("fvalor").value),d=$("fdesc").value.trim();
@@ -263,9 +275,15 @@ $("fadd").onclick=function(){
   $("fdesc").value="";$("fvalor").value="";salvar();render();
 };
 $("limpar").onclick=function(){
-  if(confirm(t("deleteConfirm"))){estado={inicial:0,itens:[],fixas:[]};$("inicial").value="";salvar();render();}
+  if(confirm(t("deleteConfirm"))){estado={inicial:0,itens:[],fixas:[]};salvar();render();}
 };
-$("inicial").value=estado.inicial||"";
+document.querySelectorAll("[data-abre]").forEach(function(b){b.onclick=function(){
+  if(b.dataset.abre==="d-lanc")$("data").value=hoje();
+  if(b.dataset.abre==="d-fixo")$("fini").value=hoje();
+  $(b.dataset.abre).showModal();};});
+document.querySelectorAll(".sheet").forEach(function(d){
+  d.onclick=function(e){if(e.target===d)d.close();};
+  d.querySelector(".fecha").onclick=function(){d.close();};});
 renderAtual=render;
 render();
 }
