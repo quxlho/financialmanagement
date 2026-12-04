@@ -45,89 +45,132 @@ button.sec{background:transparent;color:var(--mut);border:1px solid var(--bd);fo
 .x{width:auto;background:transparent;color:var(--mut);border:0;margin:0;padding:4px 8px;font-size:16px;font-weight:400}
 .tag{font-size:11px;background:var(--bg);border:1px solid var(--bd);border-radius:99px;padding:1px 8px;color:var(--mut);margin-left:6px}
 .empty{color:var(--mut);text-align:center;padding:18px 0}
-.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
-.act{margin:0;padding:12px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);border-radius:16px;font-size:13px}
-.act span{font-size:22px}
-.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:20}
-.ov.show{display:flex}
-.sheet{background:var(--card);width:100%;max-width:720px;max-height:92%;overflow:auto;border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px))}
-.sh-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
-.sh-h h2{margin:0}
+[hidden]{display:none!important}
+.langbar{max-width:420px;margin:0 auto 12px;display:flex;align-items:center;gap:10px}.langbar label{margin:0;white-space:nowrap}.langselect{width:auto;padding:6px 8px;font-size:12px;background:rgba(255,255,255,.18);color:inherit;border:1px solid rgba(255,255,255,.3)}#auth{max-width:420px;margin:0 auto;padding:40px 16px}
+#auth h1{text-align:center;font-size:26px;margin:0 0 4px}
+#auth p{text-align:center;color:var(--mut);margin:0 0 18px}
+.err{color:var(--out);font-size:14px;min-height:20px;margin-top:10px}
+.sair{width:auto!important;margin:0!important;padding:5px 12px!important;background:rgba(255,255,255,.22)!important;font-size:13px}
+.ok{color:var(--in);font-size:14px;min-height:20px;margin-top:10px}
 </style>
 </head>
 <body>
-<main>
-<div class="hero">
-  <small>Saldo atual</small>
-  <div class="saldo" id="saldo">R$ 0,00</div>
-  <div class="pills">
-    <div class="pill"><small>⬆ Entradas</small><b id="tin">R$ 0,00</b></div>
-    <div class="pill"><small>⬇ Saídas</small><b id="tout">R$ 0,00</b></div>
-  </div>
-  <div class="acts">
-    <button class="act" id="a1" type="button"><span>➕</span>Lançamento</button>
-    <button class="act" id="a2" type="button"><span>🔁</span>Fixas</button>
-    <button class="act" id="a3" type="button"><span>📒</span>Histórico</button>
+<div id="auth">
+  <div class="langbar"><label for="idiomaAuth" data-i18n="language">Idioma</label><select id="idiomaAuth"><option value="pt">Português 🇧🇷</option><option value="en">English 🇺🇸</option></select></div>
+  <h1>💰 Controle Financeiro</h1>
+  <p id="authSubtitle">Entre ou crie sua conta para ver seus dados</p>
+  <div class="card">
+    <div class="seg">
+      <button id="tlogin" type="button" class="on i">Entrar</button>
+      <button id="tcria" type="button">Criar conta</button>
+    </div>
+    <label for="unome">Nome de usuário</label>
+    <input id="unome" autocomplete="username" autocapitalize="none">
+    <label for="usenha" id="passwordLabel">Senha</label>
+    <input id="usenha" type="password" autocomplete="current-password">
+    <div id="cwrap" hidden>
+      <label for="usenha2">Repita a senha</label>
+      <input id="usenha2" type="password" autocomplete="new-password">
+    </div>
+    <div class="err" id="err" role="alert"></div>
+    <button id="ok" type="button">Entrar</button>
   </div>
 </div>
+<main id="app" hidden>
+<div class="hero">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+    <small data-i18n="currentBalance">Saldo atual</small>
+    <span><select id="idiomaApp" class="langselect" aria-label="Language"><option value="pt">🇧🇷 PT</option><option value="en">🇺🇸 EN</option></select> <small id="quem"></small> <button id="sair" type="button" class="sair" data-i18n="logout">Sair</button></span>
+  </div>
+  <div class="saldo" id="saldo">R$ 0,00</div>
+  <div class="pills">
+    <div class="pill"><small data-i18n="income">⬆ Entradas</small><b id="tin">R$ 0,00</b></div>
+    <div class="pill"><small data-i18n="expenses">⬇ Saídas</small><b id="tout">R$ 0,00</b></div>
+  </div>
+  <label for="inicial" data-i18n="initialBalance">Quanto dinheiro eu tenho hoje (saldo inicial)</label>
+  <input id="inicial" type="number" step="0.01" inputmode="decimal" placeholder="0,00">
+</div>
 
-<div class="ov" id="ov1"><div class="sheet">
-  <div class="sh-h"><h2>➕ Novo lançamento</h2><button class="x" data-close type="button" aria-label="Fechar">✕</button></div>
+<div class="card">
+  <h2 data-i18n="newTransaction">➕ Novo lançamento</h2>
   <div class="seg">
-    <button id="bin" type="button" class="on i">Entrada</button>
-    <button id="bout" type="button">Saída</button>
+    <button id="bin" type="button" class="on i" data-i18n="incomeOne">Entrada</button>
+    <button id="bout" type="button" data-i18n="expenseOne">Saída</button>
   </div>
-  <label for="desc">Descrição</label>
-  <input id="desc" placeholder="Ex.: Salário, mercado, lanche">
+  <label for="desc" data-i18n="description">Descrição</label>
+  <input id="desc" data-i18n-placeholder="descriptionExample" placeholder="Ex.: Salário, mercado, lanche">
   <div class="grid">
-    <div><label for="valor">Valor (R$)</label><input id="valor" type="number" step="0.01" inputmode="decimal" placeholder="0,00"></div>
-    <div><label for="data">Data</label><input id="data" type="date"></div>
+    <div><label for="valor" data-i18n="amount">Valor (R$)</label><input id="valor" type="number" step="0.01" inputmode="decimal" placeholder="0,00"></div>
+    <div><label for="data" data-i18n="date">Data</label><input id="data" type="date"></div>
   </div>
-  <button id="add" type="button">Adicionar</button>
-</div></div>
+  <button id="add" type="button" data-i18n="add">Adicionar</button>
+</div>
 
-<div class="ov" id="ov2"><div class="sheet">
-  <div class="sh-h"><h2>🔁 Entradas e saídas fixas</h2><button class="x" data-close type="button" aria-label="Fechar">✕</button></div>
-  <div class="mut" style="margin-bottom:6px">Ex.: mesada, salário, aluguel. O valor é lançado sozinho a cada período.</div>
+<div class="card">
+  <h2 data-i18n="recurringTitle">🔁 Entradas e saídas fixas</h2>
+  <div class="mut" style="margin-bottom:6px" data-i18n="recurringHelp">Ex.: mesada, salário, aluguel. O valor é lançado sozinho a cada período.</div>
   <div class="seg">
-    <button id="fin" type="button" class="on i">Entrada fixa</button>
-    <button id="fout" type="button">Saída fixa</button>
+    <button id="fin" type="button" class="on i" data-i18n="fixedIncome">Entrada fixa</button>
+    <button id="fout" type="button" data-i18n="fixedExpense">Saída fixa</button>
   </div>
-  <label for="fdesc">Descrição</label>
-  <input id="fdesc" placeholder="Ex.: Mesada">
+  <label for="fdesc" data-i18n="description">Descrição</label>
+  <input id="fdesc" data-i18n-placeholder="allowanceExample" placeholder="Ex.: Mesada">
   <div class="grid">
-    <div><label for="fvalor">Valor (R$)</label><input id="fvalor" type="number" step="0.01" inputmode="decimal" placeholder="0,00"></div>
-    <div><label for="ffreq">Repete</label><select id="ffreq"><option value="m">Todo mês</option><option value="s">Toda semana</option></select></div>
+    <div><label for="fvalor" data-i18n="amount">Valor (R$)</label><input id="fvalor" type="number" step="0.01" inputmode="decimal" placeholder="0,00"></div>
+    <div><label for="ffreq" data-i18n="repeats">Repete</label><select id="ffreq"><option value="m" data-i18n="everyMonth">Todo mês</option><option value="s" data-i18n="everyWeek">Toda semana</option></select></div>
   </div>
-  <label for="fini">Começa em (define o dia do mês ou da semana)</label>
+  <label for="fini" data-i18n="startsOn">Começa em (define o dia do mês ou da semana)</label>
   <input id="fini" type="date">
-  <button id="fadd" type="button">Adicionar fixa</button>
+  <button id="fadd" type="button" data-i18n="addRecurring">Adicionar fixa</button>
   <div id="fixas" style="margin-top:8px"></div>
-</div></div>
+</div>
 
-<div class="ov" id="ov3"><div class="sheet">
-  <div class="sh-h"><h2>📒 Histórico</h2><button class="x" data-close type="button" aria-label="Fechar">✕</button></div>
+<div class="card">
+  <h2 data-i18n="history">📒 Histórico</h2>
   <select id="mes"></select>
   <div id="lista"></div>
-  <button class="sec" id="limpar" type="button">Apagar todos os dados</button>
-</div></div>
+  <button class="sec" id="limpar" type="button" data-i18n="deleteAll">Apagar todos os dados</button>
+</div>
+<div class="card">
+  <h2 data-i18n="myAccount">👤 Minha conta</h2>
+  <label for="cnome" data-i18n="newUsername">Novo nome de usuário</label>
+  <input id="cnome" autocapitalize="none" data-i18n-placeholder="keepCurrentName" placeholder="Deixe vazio para manter o atual">
+  <label for="cnova" data-i18n="newPassword">Nova senha</label>
+  <input id="cnova" type="password" autocomplete="new-password" data-i18n-placeholder="keepCurrentPassword" placeholder="Deixe vazio para manter a atual">
+  <label for="catual" data-i18n="currentPasswordRequired">Senha atual (obrigatória para salvar)</label>
+  <input id="catual" type="password" autocomplete="current-password">
+  <div class="err" id="cmsg" role="alert"></div>
+  <button id="csalvar" type="button" data-i18n="saveChanges">Salvar alterações</button>
+</div>
 </main>
 
 <script>
-(function(){
-var KEY="controleFinanceiro";
+var LANG_KEY="cf:language";
+var LANG="pt";
+try{LANG=localStorage.getItem(LANG_KEY)||"pt";}catch(e){}
+var I18N={
+pt:{language:"Idioma",currentBalance:"Saldo atual",income:"⬆ Entradas",expenses:"⬇ Saídas",initialBalance:"Quanto dinheiro eu tenho hoje (saldo inicial)",newTransaction:"➕ Novo lançamento",incomeOne:"Entrada",expenseOne:"Saída",description:"Descrição",descriptionExample:"Ex.: Salário, mercado, lanche",amount:"Valor (R$)",date:"Data",add:"Adicionar",recurringTitle:"🔁 Entradas e saídas fixas",recurringHelp:"Ex.: mesada, salário, aluguel. O valor é lançado sozinho a cada período.",fixedIncome:"Entrada fixa",fixedExpense:"Saída fixa",allowanceExample:"Ex.: Mesada",repeats:"Repete",everyMonth:"Todo mês",everyWeek:"Toda semana",startsOn:"Começa em (define o dia do mês ou da semana)",addRecurring:"Adicionar fixa",history:"📒 Histórico",allMonths:"Todos os meses",deleteAll:"Apagar todos os dados",myAccount:"👤 Minha conta",newUsername:"Novo nome de usuário",keepCurrentName:"Deixe vazio para manter o atual",newPassword:"Nova senha",keepCurrentPassword:"Deixe vazio para manter a atual",currentPasswordRequired:"Senha atual (obrigatória para salvar)",saveChanges:"Salvar alterações",logout:"Sair",hello:"Olá",noTransactions:"Nenhum lançamento ainda.",fixedTag:"fixa",fillLogin:"Preencha nome e senha.",passwordMin:"Use uma senha com pelo menos 6 caracteres.",passwordMismatch:"As senhas não conferem.",enterCurrentPassword:"Informe sua senha atual.",fillProfileChange:"Preencha o novo nome e/ou a nova senha.",profileUpdated:"Dados atualizados!",serverConnection:"Sem conexão com o servidor.",deleteConfirm:"Apagar todos os dados e zerar o saldo?",remove:"Remover",login:"Entrar",createAccount:"Criar conta",repeatPassword:"Repita a senha",userName:"Nome de usuário",authSubtitle:"Entre ou crie sua conta para ver seus dados",passwordLabel:"Senha"},
+ en:{language:"Language",currentBalance:"Current balance",income:"⬆ Income",expenses:"⬇ Expenses",initialBalance:"How much money do I have today (starting balance)",newTransaction:"➕ New transaction",incomeOne:"Income",expenseOne:"Expense",description:"Description",descriptionExample:"E.g. Salary, groceries, snack",amount:"Amount (R$)",date:"Date",add:"Add",recurringTitle:"🔁 Recurring income and expenses",recurringHelp:"E.g. allowance, salary, rent. The amount is added automatically each period.",fixedIncome:"Recurring income",fixedExpense:"Recurring expense",allowanceExample:"E.g. Allowance",repeats:"Repeats",everyMonth:"Every month",everyWeek:"Every week",startsOn:"Starts on (sets the day of the month or week)",addRecurring:"Add recurring",history:"📒 History",allMonths:"All months",deleteAll:"Delete all data",myAccount:"👤 My account",newUsername:"New username",keepCurrentName:"Leave blank to keep the current one",newPassword:"New password",keepCurrentPassword:"Leave blank to keep the current one",currentPasswordRequired:"Current password (required to save)",saveChanges:"Save changes",logout:"Log out",hello:"Hello",noTransactions:"No transactions yet.",fixedTag:"recurring",fillLogin:"Enter your username and password.",passwordMin:"Use a password with at least 6 characters.",passwordMismatch:"Passwords do not match.",enterCurrentPassword:"Enter your current password.",fillProfileChange:"Enter a new username and/or password.",profileUpdated:"Details updated!",serverConnection:"No connection to the server.",deleteConfirm:"Delete all data and reset the balance?",remove:"Remove",login:"Log in",createAccount:"Create account",repeatPassword:"Repeat password",userName:"Username",authSubtitle:"Log in or create an account to view your data",passwordLabel:"Password"}
+};
+function locale(){return LANG==="en"?"en-US":"pt-BR";}
+function t(k){return (I18N[LANG]&&I18N[LANG][k])||I18N.pt[k]||k;}
+function aplicarIdioma(){document.documentElement.lang=LANG==="en"?"en":"pt-BR";document.querySelectorAll("[data-i18n]").forEach(function(el){el.textContent=t(el.getAttribute("data-i18n"));});document.querySelectorAll("[data-i18n-placeholder]").forEach(function(el){el.placeholder=t(el.getAttribute("data-i18n-placeholder"));});["idiomaAuth","idiomaApp"].forEach(function(id){var el=document.getElementById(id);if(el)el.value=LANG;});$("tlogin").textContent=t("login");$("tcria").textContent=t("createAccount");$("authSubtitle").textContent=t("authSubtitle");$("passwordLabel").textContent=t("passwordLabel");$("unome").previousElementSibling.textContent=t("userName");$("usenha2").previousElementSibling.textContent=t("repeatPassword");if(typeof modo!=="undefined")$("ok").textContent=modo==="login"?t("login"):t("createAccount");}
+function mudarIdioma(v){LANG=v==="en"?"en":"pt";try{localStorage.setItem(LANG_KEY,LANG);}catch(e){}aplicarIdioma();if(!$("app").hidden&&typeof renderAtual!=="undefined")renderAtual();}
+function iniciar(nome,dadosIniciais){
+$("quem").textContent=t("hello")+", "+nome;
 var estado={inicial:0,itens:[],fixas:[]};
+estado={inicial:0,itens:[],fixas:[]};
 var tipo="in",ftipo="in",mesSel="todos";
-try{var s=localStorage.getItem(KEY);if(s){var p=JSON.parse(s);if(p&&Array.isArray(p.itens)){estado=p;if(!Array.isArray(estado.fixas))estado.fixas=[];}}}catch(e){}
-function salvar(){try{localStorage.setItem(KEY,JSON.stringify(estado));}catch(e){}}
+var p=dadosIniciais;if(p&&Array.isArray(p.itens)){estado=p;if(!Array.isArray(estado.fixas))estado.fixas=[];}
+var tm;function salvar(){var tk=TOKEN,snap=estado;clearTimeout(tm);tm=setTimeout(function(){api("salvarDados",{dados:snap},tk).catch(function(){});},400);}
 function $(id){return document.getElementById(id);}
-function brl(v){return v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});}
+function brl(v){return v.toLocaleString(locale(),{style:"currency",currency:"BRL"});}
 function pad(n){return String(n).padStart(2,"0");}
 function iso(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
 function hoje(){return iso(new Date());}
 function parse(s){var a=s.split("-");return new Date(+a[0],+a[1]-1,+a[2]);}
-function fmtData(s){var a=s.split("-");return a[2]+"/"+a[1]+"/"+a[0];}
-function nomeMes(m){var a=m.split("-");var n=new Date(+a[0],+a[1]-1,1).toLocaleDateString("pt-BR",{month:"long",year:"numeric"});return n.charAt(0).toUpperCase()+n.slice(1);}
+function fmtData(s){var a=s.split("-");return LANG==="en"?a[1]+"/"+a[2]+"/"+a[0]:a[2]+"/"+a[1]+"/"+a[0];}
+function nomeMes(m){var a=m.split("-");var n=new Date(+a[0],+a[1]-1,1).toLocaleDateString(locale(),{month:"long",year:"numeric"});return n.charAt(0).toUpperCase()+n.slice(1);}
 function ocorrencias(f){
   var out=[],h=hoje(),d0=parse(f.inicio),n=0;
   if(f.freq==="s"){
@@ -156,7 +199,7 @@ function render(){
   var set={};set[hoje().slice(0,7)]=1;all.forEach(function(i){set[i.data.slice(0,7)]=1;});
   var ms=Object.keys(set).sort().reverse();
   if(mesSel!=="todos"&&ms.indexOf(mesSel)<0)mesSel="todos";
-  $("mes").innerHTML='<option value="todos">Todos os meses</option>'+ms.map(function(m){return '<option value="'+m+'">'+nomeMes(m)+'</option>';}).join("");
+  $("mes").innerHTML='<option value="todos">'+t("allMonths")+'</option>'+ms.map(function(m){return '<option value="'+m+'">'+nomeMes(m)+'</option>';}).join("");
   $("mes").value=mesSel;
   var ent=0,sai=0;
   all.forEach(function(i){if(i.tipo==="in")ent+=i.valor;else sai+=i.valor;});
@@ -165,7 +208,7 @@ function render(){
 
   var fx=$("fixas");fx.innerHTML="";
   estado.fixas.forEach(function(f){
-    fx.appendChild(linha(f.tipo,"🔁",f.desc,(f.freq==="s"?"Toda semana":"Todo mês")+" · desde "+fmtData(f.inicio),f.valor,function(){
+    fx.appendChild(linha(f.tipo,"🔁",f.desc,(f.freq==="s"?t("everyWeek"):t("everyMonth"))+" · "+(LANG==="en"?"since ":"desde ")+fmtData(f.inicio),f.valor,function(){
       estado.fixas=estado.fixas.filter(function(k){return k.id!==f.id;});salvar();render();
     },false));
   });
@@ -173,7 +216,7 @@ function render(){
   var itens=all.filter(function(i){return mesSel==="todos"||i.data.slice(0,7)===mesSel;})
     .sort(function(a,b){return a.data<b.data?1:a.data>b.data?-1:0;});
   var box=$("lista");box.innerHTML="";
-  if(!itens.length){box.innerHTML='<div class="empty">Nenhum lançamento ainda.</div>';return;}
+  if(!itens.length){box.innerHTML='<div class="empty">'+t("noTransactions")+'</div>';return;}
   itens.forEach(function(i){
     box.appendChild(linha(i.tipo,i.tipo==="in"?"⬆":"⬇",i.desc,fmtData(i.data),i.valor,i.auto?null:function(){
       estado.itens=estado.itens.filter(function(k){return k.id!==i.id;});salvar();render();
@@ -185,15 +228,15 @@ function linha(tipo,icone,titulo,sub,valor,onDel,auto){
   var cor=tipo==="in"?"var(--in)":"var(--out)";
   var l=document.createElement("div");l.className="lf";
   var ic=document.createElement("div");ic.className="ic";ic.style.setProperty("--c",cor);ic.textContent=icone;
-  var t=document.createElement("div");t.style.minWidth="0";
+  var titleBox=document.createElement("div");titleBox.style.minWidth="0";
   var b=document.createElement("b");b.textContent=titulo;
-  if(auto){var tg=document.createElement("span");tg.className="tag";tg.textContent="fixa";b.appendChild(tg);}
+  if(auto){var tg=document.createElement("span");tg.className="tag";tg.textContent=t("fixedTag");b.appendChild(tg);}
   var m=document.createElement("span");m.className="mut";m.textContent=sub;
-  t.appendChild(b);t.appendChild(m);l.appendChild(ic);l.appendChild(t);
+  titleBox.appendChild(b);titleBox.appendChild(m);l.appendChild(ic);l.appendChild(titleBox);
   var rt=document.createElement("div");rt.className="rt";
   var v=document.createElement("span");v.style.color=cor;v.textContent=(tipo==="in"?"+ ":"− ")+brl(valor);
   rt.appendChild(v);
-  if(onDel){var x=document.createElement("button");x.className="x";x.type="button";x.textContent="✕";x.setAttribute("aria-label","Remover");x.onclick=onDel;rt.appendChild(x);}
+  if(onDel){var x=document.createElement("button");x.className="x";x.type="button";x.textContent="✕";x.setAttribute("aria-label",t("remove"));x.onclick=onDel;rt.appendChild(x);}
   r.appendChild(l);r.appendChild(rt);return r;
 }
 function seg(a,b,setter){
@@ -202,36 +245,92 @@ function seg(a,b,setter){
 }
 seg("bin","bout",function(t){tipo=t;});
 seg("fin","fout",function(t){ftipo=t;});
+$("bin").className="on i";$("bout").className="";$("fin").className="on i";$("fout").className="";
 $("data").value=hoje();$("fini").value=hoje();
-function abrir(id){$(id).classList.add("show");}
-function fechar(){document.querySelectorAll(".ov").forEach(function(o){o.classList.remove("show");});}
-$("a1").onclick=function(){abrir("ov1");};
-$("a2").onclick=function(){abrir("ov2");};
-$("a3").onclick=function(){abrir("ov3");};
-document.querySelectorAll("[data-close]").forEach(function(b){b.onclick=fechar;});
-document.querySelectorAll(".ov").forEach(function(o){o.onclick=function(e){if(e.target===o)fechar();};});
+$("inicial").value=estado.inicial||"";
+$("inicial").oninput=function(){estado.inicial=parseFloat(this.value)||0;salvar();render();};
 $("mes").onchange=function(){mesSel=this.value;render();};
 $("add").onclick=function(){
   var v=parseFloat($("valor").value),d=$("desc").value.trim();
   if(!v||v<=0){$("valor").focus();return;}
-  estado.itens.push({id:Date.now(),tipo:tipo,desc:d||(tipo==="in"?"Entrada":"Saída"),valor:v,data:$("data").value||hoje()});
-  $("desc").value="";$("valor").value="";salvar();render();fechar();
+  estado.itens.push({id:Date.now(),tipo:tipo,desc:d||(tipo==="in"?t("incomeOne"):t("expenseOne")),valor:v,data:$("data").value||hoje()});
+  $("desc").value="";$("valor").value="";salvar();render();
 };
 $("fadd").onclick=function(){
   var v=parseFloat($("fvalor").value),d=$("fdesc").value.trim();
   if(!v||v<=0){$("fvalor").focus();return;}
-  estado.fixas.push({id:Date.now(),tipo:ftipo,desc:d||(ftipo==="in"?"Entrada fixa":"Saída fixa"),valor:v,freq:$("ffreq").value,inicio:$("fini").value||hoje()});
+  estado.fixas.push({id:Date.now(),tipo:ftipo,desc:d||(ftipo==="in"?t("fixedIncome"):t("fixedExpense")),valor:v,freq:$("ffreq").value,inicio:$("fini").value||hoje()});
   $("fdesc").value="";$("fvalor").value="";salvar();render();
 };
-var conf=false,tm;
 $("limpar").onclick=function(){
-  var b=this;
-  if(!conf){conf=true;b.textContent="Toque de novo para confirmar";tm=setTimeout(function(){conf=false;b.textContent="Apagar todos os dados";},4000);return;}
-  clearTimeout(tm);conf=false;b.textContent="Apagar todos os dados";
-  estado={inicial:0,itens:[],fixas:[]};salvar();render();fechar();
+  if(confirm(t("deleteConfirm"))){estado={inicial:0,itens:[],fixas:[]};$("inicial").value="";salvar();render();}
 };
+$("inicial").value=estado.inicial||"";
+renderAtual=render;
 render();
-})();
+}
+
+/* ---- Conta (servidor) ---- */
+var TK="cf:token",TOKEN=null,modo="login",renderAtual=null;
+try{TOKEN=localStorage.getItem(TK);}catch(e){}
+function $(id){return document.getElementById(id);}
+async function api(acao,corpo,tk){
+  var h={"Content-Type":"application/json"},t=tk||TOKEN;if(t)h.Authorization="Bearer "+t;
+  var r=await fetch("/api",{method:"POST",headers:h,body:JSON.stringify(Object.assign({acao:acao},corpo||{}))});
+  var j={};try{j=await r.json();}catch(e){}
+  if(!r.ok){var e=new Error(j.erro||"Erro de conexão");e.status=r.status;throw e;}
+  return j;
+}
+function guardaToken(t){TOKEN=t;try{localStorage.setItem(TK,t);}catch(e){}}
+async function abrir(){
+  var me=await api("eu");
+  $("auth").hidden=true;$("app").hidden=false;
+  iniciar(me.nome,me.dados);
+}
+function mostraLogin(){
+  TOKEN=null;try{localStorage.removeItem(TK);}catch(e){}
+  $("app").hidden=true;$("auth").hidden=false;
+  $("usenha").value="";$("usenha2").value="";$("err").textContent="";
+}
+function setModo(m){
+  modo=m;$("cwrap").hidden=m!=="cria";
+  $("tlogin").className=m==="login"?"on i":"";$("tcria").className=m==="cria"?"on i":"";
+  $("ok").textContent=m==="login"?t("login"):t("createAccount");
+  $("usenha").autocomplete=m==="login"?"current-password":"new-password";
+  $("err").textContent="";
+}
+$("idiomaAuth").onchange=function(){mudarIdioma(this.value);};$("idiomaApp").onchange=function(){mudarIdioma(this.value);};
+$("tlogin").onclick=function(){setModo("login");};
+$("tcria").onclick=function(){setModo("cria");};
+$("sair").onclick=mostraLogin;
+$("ok").onclick=async function(){
+  var nome=$("unome").value.trim(),senha=$("usenha").value,e=$("err");
+  e.textContent="";
+  if(!nome||!senha){e.textContent=t("fillLogin");return;}
+  if(modo==="cria"){
+    if(senha.length<6){e.textContent=t("passwordMin");return;}
+    if(senha!==$("usenha2").value){e.textContent=t("passwordMismatch");return;}
+  }
+  $("ok").disabled=true;
+  try{var r=await api(modo==="cria"?"registrar":"entrar",{nome:nome,senha:senha});guardaToken(r.token);await abrir();}
+  catch(x){e.textContent=x.message;}
+  $("ok").disabled=false;
+};
+$("csalvar").onclick=async function(){
+  var m=$("cmsg"),nn=$("cnome").value.trim(),ns=$("cnova").value,sa=$("catual").value;
+  m.className="err";m.textContent="";
+  if(!sa){m.textContent=t("enterCurrentPassword");return;}
+  if(!nn&&!ns){m.textContent=t("fillProfileChange");return;}
+  try{
+    var r=await api("alterarPerfil",{senhaAtual:sa,novoNome:nn||undefined,novaSenha:ns||undefined});
+    guardaToken(r.token);$("quem").textContent=t("hello")+", "+r.nome;
+    $("cnome").value="";$("cnova").value="";$("catual").value="";
+    m.className="ok";m.textContent=t("profileUpdated");
+  }catch(x){m.textContent=x.message;}
+};
+["unome","usenha","usenha2"].forEach(function(id){$(id).addEventListener("keydown",function(ev){if(ev.key==="Enter")$("ok").click();});});
+aplicarIdioma();setModo("login");
+if(TOKEN){abrir().catch(function(x){if(x.status===401)mostraLogin();else $("err").textContent=t("serverConnection");});}
 </script>
 </body>
 </html>
