@@ -52,7 +52,7 @@ button.sec{background:transparent;color:var(--mut);border:1px solid var(--bd);fo
 .err{color:var(--out);font-size:14px;min-height:20px;margin-top:10px}
 .sair{width:auto!important;margin:0!important;padding:5px 12px!important;background:rgba(255,255,255,.22)!important;font-size:13px}
 .ok{color:var(--in);font-size:14px;min-height:20px;margin-top:10px}
-.acoes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.acoes{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
 .ac{margin:0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 8px;background:var(--card);color:var(--tx);border:1px solid var(--bd);box-shadow:var(--sh);font-weight:600;font-size:14px}
 .ac .em{font-size:22px}
 .ac.pri{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;border:0}
@@ -62,6 +62,14 @@ button.sec{background:transparent;color:var(--mut);border:1px solid var(--bd);fo
 .sh{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
 .sh h2{margin:0}
 .fecha{width:auto;margin:0;padding:4px 10px;background:transparent;color:var(--mut);box-shadow:none;font-weight:400}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px}
+.chip{width:auto;margin:0;flex:none;padding:6px 12px;border-radius:99px;font-size:13px;font-weight:600;background:var(--bg);color:var(--tx);border:1px solid var(--bd);box-shadow:none}
+.chip.on{background:var(--c,var(--ac));color:#fff;border-color:transparent}
+.tg{display:inline-flex;align-items:center;gap:4px;font-size:11px;border-radius:99px;padding:1px 8px;margin-left:6px;font-weight:600;color:var(--c);background:color-mix(in srgb,var(--c) 15%,transparent)}
+.tagsum{font-size:13px;color:var(--mut);margin:8px 0 4px}
+.trow{display:grid;grid-template-columns:44px 56px 1fr auto;gap:8px;align-items:center;margin-top:8px}
+.trow input{margin:0;padding:8px}
+input[type=color]{padding:2px;height:42px}
 </style>
 </head>
 <body>
@@ -102,6 +110,7 @@ button.sec{background:transparent;color:var(--mut);border:1px solid var(--bd);fo
 <div class="acoes">
   <button type="button" class="ac pri" data-abre="d-lanc"><span class="em">➕</span><b data-i18n="btnTransaction">Lançamento</b></button>
   <button type="button" class="ac" data-abre="d-fixo"><span class="em">🔁</span><b data-i18n="btnRecurring">Fixos</b></button>
+  <button type="button" class="ac" data-abre="d-tags"><span class="em">🏷️</span><b data-i18n="btnTags">Tags</b></button>
   <button type="button" class="ac" data-abre="d-conta"><span class="em">👤</span><b data-i18n="btnAccount">Conta</b></button>
 </div>
 <dialog id="d-lanc" class="sheet"><div class="card">
@@ -116,6 +125,7 @@ button.sec{background:transparent;color:var(--mut);border:1px solid var(--bd);fo
     <div><label for="valor" data-i18n="amount">Valor (R$)</label><input id="valor" type="number" step="0.01" inputmode="decimal" placeholder="0,00"></div>
     <div><label for="data" data-i18n="date">Data</label><input id="data" type="date"></div>
   </div>
+  <label for="ltag" data-i18n="tag">Tag</label><select id="ltag"></select>
   <button id="add" type="button" data-i18n="add">Adicionar</button>
 </div></dialog>
 
@@ -134,13 +144,16 @@ button.sec{background:transparent;color:var(--mut);border:1px solid var(--bd);fo
   </div>
   <label for="fini" data-i18n="startsOn">Começa em (define o dia do mês ou da semana)</label>
   <input id="fini" type="date">
+  <label for="ftag" data-i18n="tag">Tag</label><select id="ftag"></select>
   <button id="fadd" type="button" data-i18n="addRecurring">Adicionar fixa</button>
   <div id="fixas" style="margin-top:8px"></div>
 </div></dialog>
 
 <div class="card">
   <h2 data-i18n="history">📒 Histórico</h2>
+  <div class="chips" id="chips"></div>
   <select id="mes"></select>
+  <div class="tagsum" id="tagsum" hidden></div>
   <div id="lista"></div>
 </div>
 <dialog id="d-conta" class="sheet"><div class="card">
@@ -155,6 +168,27 @@ button.sec{background:transparent;color:var(--mut);border:1px solid var(--bd);fo
   <button id="csalvar" type="button" data-i18n="saveChanges">Salvar alterações</button>
   <button class="sec" id="limpar" type="button" style="margin-top:22px" data-i18n="deleteAll">Apagar todos os dados</button>
 </div></dialog>
+<dialog id="d-tags" class="sheet"><div class="card">
+  <div class="sh"><h2 data-i18n="tagsTitle">🏷️ Tags</h2><button type="button" class="fecha" aria-label="Fechar">✕</button></div>
+  <div class="mut" style="margin-bottom:6px" data-i18n="tagsHelp">Use tags para separar o dinheiro.</div>
+  <label for="tnome" data-i18n="tagName">Nome da tag</label>
+  <input id="tnome" maxlength="24" data-i18n-placeholder="tagPlaceholder" placeholder="Ex.: Moedas, Cédulas">
+  <div class="grid">
+    <div><label for="ticone" data-i18n="tagIcon">Ícone</label><input id="ticone" maxlength="4" value="🏷️"></div>
+    <div><label for="tcor" data-i18n="tagColor">Cor</label><input id="tcor" type="color" value="#6d5dfc"></div>
+  </div>
+  <button id="tadd" type="button" data-i18n="addTag">Adicionar tag</button>
+  <div id="tlist" style="margin-top:10px"></div>
+</div></dialog>
+<dialog id="d-saldo" class="sheet"><div class="card">
+  <div class="sh"><h2 data-i18n="welcomeTitle">👋 Bem-vindo!</h2><button type="button" class="fecha" aria-label="Fechar">✕</button></div>
+  <div class="mut" data-i18n="welcomeHelp">Informe quanto dinheiro você tem hoje.</div>
+  <label for="svalor" data-i18n="initialQuestion">Quanto dinheiro você tem hoje?</label>
+  <input id="svalor" type="number" step="0.01" inputmode="decimal" placeholder="0,00">
+  <label for="stag" data-i18n="tag">Tag</label><select id="stag"></select>
+  <button id="ssalvar" type="button" data-i18n="save">Salvar</button>
+  <button class="sec" id="spular" type="button" data-i18n="skip">Pular agora</button>
+</div></dialog>
 </main>
 
 <script>
@@ -162,8 +196,8 @@ var LANG_KEY="cf:language";
 var LANG="pt";
 try{LANG=localStorage.getItem(LANG_KEY)||"pt";}catch(e){}
 var I18N={
-pt:{language:"Idioma",currentBalance:"Saldo atual",income:"⬆ Entradas",expenses:"⬇ Saídas",btnTransaction:"Lançamento",btnRecurring:"Fixos",btnAccount:"Conta",newTransaction:"➕ Novo lançamento",incomeOne:"Entrada",expenseOne:"Saída",description:"Descrição",descriptionExample:"Ex.: Salário, mercado, lanche",amount:"Valor (R$)",date:"Data",add:"Adicionar",recurringTitle:"🔁 Entradas e saídas fixas",recurringHelp:"Ex.: mesada, salário, aluguel. O valor é lançado sozinho a cada período.",fixedIncome:"Entrada fixa",fixedExpense:"Saída fixa",allowanceExample:"Ex.: Mesada",repeats:"Repete",everyMonth:"Todo mês",everyWeek:"Toda semana",startsOn:"Começa em (define o dia do mês ou da semana)",addRecurring:"Adicionar fixa",history:"📒 Histórico",allMonths:"Todos os meses",deleteAll:"Apagar todos os dados",myAccount:"👤 Minha conta",newUsername:"Novo nome de usuário",keepCurrentName:"Deixe vazio para manter o atual",newPassword:"Nova senha",keepCurrentPassword:"Deixe vazio para manter a atual",currentPasswordRequired:"Senha atual (obrigatória para salvar)",saveChanges:"Salvar alterações",logout:"Sair",hello:"Olá",noTransactions:"Nenhum lançamento ainda.",fixedTag:"fixa",fillLogin:"Preencha nome e senha.",passwordMin:"Use uma senha com pelo menos 6 caracteres.",passwordMismatch:"As senhas não conferem.",enterCurrentPassword:"Informe sua senha atual.",fillProfileChange:"Preencha o novo nome e/ou a nova senha.",profileUpdated:"Dados atualizados!",serverConnection:"Sem conexão com o servidor.",deleteConfirm:"Apagar todos os dados e zerar o saldo?",remove:"Remover",login:"Entrar",createAccount:"Criar conta",repeatPassword:"Repita a senha",userName:"Nome de usuário",authSubtitle:"Entre ou crie sua conta para ver seus dados",passwordLabel:"Senha"},
- en:{language:"Language",currentBalance:"Current balance",income:"⬆ Income",expenses:"⬇ Expenses",btnTransaction:"Transaction",btnRecurring:"Recurring",btnAccount:"Account",newTransaction:"➕ New transaction",incomeOne:"Income",expenseOne:"Expense",description:"Description",descriptionExample:"E.g. Salary, groceries, snack",amount:"Amount (R$)",date:"Date",add:"Add",recurringTitle:"🔁 Recurring income and expenses",recurringHelp:"E.g. allowance, salary, rent. The amount is added automatically each period.",fixedIncome:"Recurring income",fixedExpense:"Recurring expense",allowanceExample:"E.g. Allowance",repeats:"Repeats",everyMonth:"Every month",everyWeek:"Every week",startsOn:"Starts on (sets the day of the month or week)",addRecurring:"Add recurring",history:"📒 History",allMonths:"All months",deleteAll:"Delete all data",myAccount:"👤 My account",newUsername:"New username",keepCurrentName:"Leave blank to keep the current one",newPassword:"New password",keepCurrentPassword:"Leave blank to keep the current one",currentPasswordRequired:"Current password (required to save)",saveChanges:"Save changes",logout:"Log out",hello:"Hello",noTransactions:"No transactions yet.",fixedTag:"recurring",fillLogin:"Enter your username and password.",passwordMin:"Use a password with at least 6 characters.",passwordMismatch:"Passwords do not match.",enterCurrentPassword:"Enter your current password.",fillProfileChange:"Enter a new username and/or password.",profileUpdated:"Details updated!",serverConnection:"No connection to the server.",deleteConfirm:"Delete all data and reset the balance?",remove:"Remove",login:"Log in",createAccount:"Create account",repeatPassword:"Repeat password",userName:"Username",authSubtitle:"Log in or create an account to view your data",passwordLabel:"Password"}
+pt:{language:"Idioma",currentBalance:"Saldo atual",income:"⬆ Entradas",expenses:"⬇ Saídas",btnTransaction:"Lançamento",btnRecurring:"Fixos",btnAccount:"Conta",btnTags:"Tags",tag:"Tag",noTag:"Sem tag",tagsTitle:"🏷️ Tags",tagsHelp:"Use tags para separar o dinheiro, ex.: moedas, cédulas, conta bancária. Toque numa tag no histórico para ver só ela.",tagName:"Nome da tag",tagPlaceholder:"Ex.: Moedas, Cédulas",tagIcon:"Ícone",tagColor:"Cor",addTag:"Adicionar tag",noTagsYet:"Nenhuma tag ainda.",allTags:"Todas",tagBalance:"Saldo desta tag",deleteTagConfirm:"Excluir esta tag? Os lançamentos continuam, só perdem a tag.",welcomeTitle:"👋 Bem-vindo!",welcomeHelp:"Vamos começar: informe quanto dinheiro você tem hoje. Se quiser, escolha uma tag (ex.: Cédulas) e depois adicione o restante em Lançamento.",initialQuestion:"Quanto dinheiro você tem hoje?",save:"Salvar",skip:"Pular agora",startingBalance:"Saldo inicial",newTransaction:"➕ Novo lançamento",incomeOne:"Entrada",expenseOne:"Saída",description:"Descrição",descriptionExample:"Ex.: Salário, mercado, lanche",amount:"Valor (R$)",date:"Data",add:"Adicionar",recurringTitle:"🔁 Entradas e saídas fixas",recurringHelp:"Ex.: mesada, salário, aluguel. O valor é lançado sozinho a cada período.",fixedIncome:"Entrada fixa",fixedExpense:"Saída fixa",allowanceExample:"Ex.: Mesada",repeats:"Repete",everyMonth:"Todo mês",everyWeek:"Toda semana",startsOn:"Começa em (define o dia do mês ou da semana)",addRecurring:"Adicionar fixa",history:"📒 Histórico",allMonths:"Todos os meses",deleteAll:"Apagar todos os dados",myAccount:"👤 Minha conta",newUsername:"Novo nome de usuário",keepCurrentName:"Deixe vazio para manter o atual",newPassword:"Nova senha",keepCurrentPassword:"Deixe vazio para manter a atual",currentPasswordRequired:"Senha atual (obrigatória para salvar)",saveChanges:"Salvar alterações",logout:"Sair",hello:"Olá",noTransactions:"Nenhum lançamento ainda.",fixedTag:"fixa",fillLogin:"Preencha nome e senha.",passwordMin:"Use uma senha com pelo menos 6 caracteres.",passwordMismatch:"As senhas não conferem.",enterCurrentPassword:"Informe sua senha atual.",fillProfileChange:"Preencha o novo nome e/ou a nova senha.",profileUpdated:"Dados atualizados!",serverConnection:"Sem conexão com o servidor.",deleteConfirm:"Apagar todos os dados e zerar o saldo?",remove:"Remover",login:"Entrar",createAccount:"Criar conta",repeatPassword:"Repita a senha",userName:"Nome de usuário",authSubtitle:"Entre ou crie sua conta para ver seus dados",passwordLabel:"Senha"},
+ en:{language:"Language",currentBalance:"Current balance",income:"⬆ Income",expenses:"⬇ Expenses",btnTransaction:"Transaction",btnRecurring:"Recurring",btnAccount:"Account",btnTags:"Tags",tag:"Tag",noTag:"No tag",tagsTitle:"🏷️ Tags",tagsHelp:"Use tags to split your money, e.g. coins, bills, bank account. Tap a tag in the history to see only that one.",tagName:"Tag name",tagPlaceholder:"E.g.: Coins, Bills",tagIcon:"Icon",tagColor:"Color",addTag:"Add tag",noTagsYet:"No tags yet.",allTags:"All",tagBalance:"This tag's balance",deleteTagConfirm:"Delete this tag? Transactions stay, they just lose the tag.",welcomeTitle:"👋 Welcome!",welcomeHelp:"Let's start: enter how much money you have today. Optionally pick a tag (e.g. Bills) and add the rest later via Transaction.",initialQuestion:"How much money do you have today?",save:"Save",skip:"Skip for now",startingBalance:"Starting balance",newTransaction:"➕ New transaction",incomeOne:"Income",expenseOne:"Expense",description:"Description",descriptionExample:"E.g. Salary, groceries, snack",amount:"Amount (R$)",date:"Date",add:"Add",recurringTitle:"🔁 Recurring income and expenses",recurringHelp:"E.g. allowance, salary, rent. The amount is added automatically each period.",fixedIncome:"Recurring income",fixedExpense:"Recurring expense",allowanceExample:"E.g. Allowance",repeats:"Repeats",everyMonth:"Every month",everyWeek:"Every week",startsOn:"Starts on (sets the day of the month or week)",addRecurring:"Add recurring",history:"📒 History",allMonths:"All months",deleteAll:"Delete all data",myAccount:"👤 My account",newUsername:"New username",keepCurrentName:"Leave blank to keep the current one",newPassword:"New password",keepCurrentPassword:"Leave blank to keep the current one",currentPasswordRequired:"Current password (required to save)",saveChanges:"Save changes",logout:"Log out",hello:"Hello",noTransactions:"No transactions yet.",fixedTag:"recurring",fillLogin:"Enter your username and password.",passwordMin:"Use a password with at least 6 characters.",passwordMismatch:"Passwords do not match.",enterCurrentPassword:"Enter your current password.",fillProfileChange:"Enter a new username and/or password.",profileUpdated:"Details updated!",serverConnection:"No connection to the server.",deleteConfirm:"Delete all data and reset the balance?",remove:"Remove",login:"Log in",createAccount:"Create account",repeatPassword:"Repeat password",userName:"Username",authSubtitle:"Log in or create an account to view your data",passwordLabel:"Password"}
 };
 function locale(){return LANG==="en"?"en-US":"pt-BR";}
 function t(k){return (I18N[LANG]&&I18N[LANG][k])||I18N.pt[k]||k;}
@@ -171,11 +205,12 @@ function aplicarIdioma(){document.documentElement.lang=LANG==="en"?"en":"pt-BR";
 function mudarIdioma(v){LANG=v==="en"?"en":"pt";try{localStorage.setItem(LANG_KEY,LANG);}catch(e){}aplicarIdioma();if(!$("app").hidden&&typeof renderAtual!=="undefined")renderAtual();}
 function iniciar(nome,dadosIniciais){
 $("quem").textContent=t("hello")+", "+nome;
-var estado={inicial:0,itens:[],fixas:[]};
-estado={inicial:0,itens:[],fixas:[]};
+var estado={inicial:0,itens:[],fixas:[],tags:[]};
+estado={inicial:0,itens:[],fixas:[],tags:[]};
 var tipo="in",ftipo="in",mesSel="todos";
 var p=dadosIniciais;if(p&&Array.isArray(p.itens)){estado=p;if(!Array.isArray(estado.fixas))estado.fixas=[];}
-if(estado.inicial){estado.itens.push({id:Date.now(),tipo:"in",desc:LANG==="en"?"Starting balance":"Saldo inicial",valor:estado.inicial,data:hoje()});estado.inicial=0;salvar();}
+if(!Array.isArray(estado.tags))estado.tags=[];
+if(estado.inicial){estado.itens.push({id:Date.now(),tipo:"in",desc:t("startingBalance"),valor:estado.inicial,data:hoje()});estado.inicial=0;salvar();}
 var tm;function salvar(){var tk=TOKEN,snap=estado;clearTimeout(tm);tm=setTimeout(function(){api("salvarDados",{dados:snap},tk).catch(function(){});},400);}
 function $(id){return document.getElementById(id);}
 function brl(v){return v.toLocaleString(locale(),{style:"currency",currency:"BRL"});}
@@ -204,7 +239,7 @@ function ocorrencias(f){
 function todos(){
   var lista=estado.itens.map(function(i){return i;});
   estado.fixas.forEach(function(f){
-    ocorrencias(f).forEach(function(dt){lista.push({id:"f"+f.id+dt,tipo:f.tipo,desc:f.desc,valor:f.valor,data:dt,auto:true});});
+    ocorrencias(f).forEach(function(dt){lista.push({id:"f"+f.id+dt,tipo:f.tipo,desc:f.desc,valor:f.valor,data:dt,auto:true,tag:f.tag});});
   });
   return lista;
 }
@@ -219,25 +254,26 @@ function render(){
   all.forEach(function(i){if(i.tipo==="in")ent+=i.valor;else sai+=i.valor;});
   $("saldo").textContent=brl(estado.inicial+ent-sai);
   $("tin").textContent=brl(ent);$("tout").textContent=brl(sai);
+  popTags();renderChips();if(!$("d-tags").open)renderTagsLista();
 
   var fx=$("fixas");fx.innerHTML="";
   estado.fixas.forEach(function(f){
     fx.appendChild(linha(f.tipo,"🔁",f.desc,(f.freq==="s"?t("everyWeek"):t("everyMonth"))+" · "+(LANG==="en"?"since ":"desde ")+fmtData(f.inicio),f.valor,function(){
       estado.fixas=estado.fixas.filter(function(k){return k.id!==f.id;});salvar();render();
-    },false));
+    },false,tagDe(f.tag)));
   });
 
-  var itens=all.filter(function(i){return mesSel==="todos"||i.data.slice(0,7)===mesSel;})
+  var itens=all.filter(function(i){return (mesSel==="todos"||i.data.slice(0,7)===mesSel)&&(!tagSel||i.tag===tagSel);})
     .sort(function(a,b){return a.data<b.data?1:a.data>b.data?-1:0;});
   var box=$("lista");box.innerHTML="";
   if(!itens.length){box.innerHTML='<div class="empty">'+t("noTransactions")+'</div>';return;}
   itens.forEach(function(i){
     box.appendChild(linha(i.tipo,i.tipo==="in"?"⬆":"⬇",i.desc,fmtData(i.data),i.valor,i.auto?null:function(){
       estado.itens=estado.itens.filter(function(k){return k.id!==i.id;});salvar();render();
-    },i.auto));
+    },i.auto,tagDe(i.tag)));
   });
 }
-function linha(tipo,icone,titulo,sub,valor,onDel,auto){
+function linha(tipo,icone,titulo,sub,valor,onDel,auto,tg){
   var r=document.createElement("div");r.className="row";
   var cor=tipo==="in"?"var(--in)":"var(--out)";
   var l=document.createElement("div");l.className="lf";
@@ -245,6 +281,7 @@ function linha(tipo,icone,titulo,sub,valor,onDel,auto){
   var titleBox=document.createElement("div");titleBox.style.minWidth="0";
   var b=document.createElement("b");b.textContent=titulo;
   if(auto){var tg=document.createElement("span");tg.className="tag";tg.textContent=t("fixedTag");b.appendChild(tg);}
+  if(tg){var c=document.createElement("span");c.className="tg";c.style.setProperty("--c",tg.cor);c.textContent=tg.icone+" "+tg.nome;b.appendChild(c);}
   var m=document.createElement("span");m.className="mut";m.textContent=sub;
   titleBox.appendChild(b);titleBox.appendChild(m);l.appendChild(ic);l.appendChild(titleBox);
   var rt=document.createElement("div");rt.className="rt";
@@ -265,21 +302,71 @@ $("mes").onchange=function(){mesSel=this.value;render();};
 $("add").onclick=function(){
   var v=parseFloat($("valor").value),d=$("desc").value.trim();
   if(!v||v<=0){$("valor").focus();return;}
-  estado.itens.push({id:Date.now(),tipo:tipo,desc:d||(tipo==="in"?t("incomeOne"):t("expenseOne")),valor:v,data:$("data").value||hoje()});
+  estado.itens.push({id:Date.now(),tipo:tipo,desc:d||(tipo==="in"?t("incomeOne"):t("expenseOne")),valor:v,data:$("data").value||hoje(),tag:$("ltag").value||""});
   $("desc").value="";$("valor").value="";salvar();render();$("d-lanc").close();
 };
 $("fadd").onclick=function(){
   var v=parseFloat($("fvalor").value),d=$("fdesc").value.trim();
   if(!v||v<=0){$("fvalor").focus();return;}
-  estado.fixas.push({id:Date.now(),tipo:ftipo,desc:d||(ftipo==="in"?t("fixedIncome"):t("fixedExpense")),valor:v,freq:$("ffreq").value,inicio:$("fini").value||hoje()});
+  estado.fixas.push({id:Date.now(),tipo:ftipo,desc:d||(ftipo==="in"?t("fixedIncome"):t("fixedExpense")),valor:v,freq:$("ffreq").value,inicio:$("fini").value||hoje(),tag:$("ftag").value||""});
   $("fdesc").value="";$("fvalor").value="";salvar();render();
 };
 $("limpar").onclick=function(){
-  if(confirm(t("deleteConfirm"))){estado={inicial:0,itens:[],fixas:[]};salvar();render();}
+  if(confirm(t("deleteConfirm"))){estado={inicial:0,itens:[],fixas:[],tags:[]};salvar();render();}
 };
+var tagSel="";
+function tagDe(id){for(var i=0;i<estado.tags.length;i++){if(estado.tags[i].id===id)return estado.tags[i];}return null;}
+function popTags(){
+  ["ltag","ftag","stag"].forEach(function(sid){
+    var el=$(sid),v=el.value;if(!tagDe(v))v="";
+    el.innerHTML="";el.add(new Option(t("noTag"),""));
+    estado.tags.forEach(function(g){el.add(new Option(g.icone+" "+g.nome,g.id));});
+    el.value=v;
+  });
+}
+function renderChips(){
+  if(tagSel&&!tagDe(tagSel))tagSel="";
+  var box=$("chips");box.innerHTML="";box.hidden=!estado.tags.length;
+  function chip(id,txt,cor){var b=document.createElement("button");b.type="button";b.className="chip"+(tagSel===id?" on":"");if(cor)b.style.setProperty("--c",cor);b.textContent=txt;b.onclick=function(){tagSel=id;render();};box.appendChild(b);}
+  chip("",t("allTags"));
+  estado.tags.forEach(function(g){chip(g.id,g.icone+" "+g.nome,g.cor);});
+  var sm=$("tagsum"),g=tagDe(tagSel);
+  if(!g){sm.hidden=true;return;}
+  var e=0,s=0;todos().forEach(function(i){if(i.tag===g.id){if(i.tipo==="in")e+=i.valor;else s+=i.valor;}});
+  sm.hidden=false;sm.textContent=t("tagBalance")+": "+brl(e-s)+"  (⬆ "+brl(e)+" · ⬇ "+brl(s)+")";
+}
+function renderTagsLista(){
+  var box=$("tlist");box.innerHTML="";
+  if(!estado.tags.length){box.innerHTML='<div class="empty">'+t("noTagsYet")+'</div>';return;}
+  estado.tags.forEach(function(g){
+    var r=document.createElement("div");r.className="trow";
+    var cor=document.createElement("input");cor.type="color";cor.value=g.cor;cor.onchange=function(){g.cor=cor.value;salvar();render();};
+    var ic=document.createElement("input");ic.value=g.icone;ic.maxLength=4;ic.onchange=function(){g.icone=ic.value.trim()||"🏷️";salvar();render();};
+    var nm=document.createElement("input");nm.value=g.nome;nm.maxLength=24;nm.onchange=function(){g.nome=nm.value.trim()||g.nome;salvar();render();};
+    var x=document.createElement("button");x.type="button";x.className="x";x.textContent="✕";x.setAttribute("aria-label",t("remove"));
+    x.onclick=function(){if(!confirm(t("deleteTagConfirm")))return;estado.tags=estado.tags.filter(function(k){return k.id!==g.id;});salvar();render();renderTagsLista();};
+    r.appendChild(cor);r.appendChild(ic);r.appendChild(nm);r.appendChild(x);box.appendChild(r);
+  });
+}
+$("tadd").onclick=function(){
+  var n=$("tnome").value.trim();
+  if(!n){$("tnome").focus();return;}
+  if(estado.tags.length>=50)return;
+  estado.tags.push({id:"t"+Date.now().toString(36)+Math.floor(Math.random()*1e4),nome:n,icone:$("ticone").value.trim()||"🏷️",cor:$("tcor").value||"#6d5dfc"});
+  $("tnome").value="";salvar();render();renderTagsLista();
+};
+$("ssalvar").onclick=function(){
+  var v=parseFloat($("svalor").value);
+  if(!(v>0)){$("svalor").focus();return;}
+  estado.itens.push({id:Date.now(),tipo:"in",desc:t("startingBalance"),valor:v,data:hoje(),tag:$("stag").value||""});
+  salvar();render();$("d-saldo").close();
+};
+$("spular").onclick=function(){$("d-saldo").close();};
+mostrarBoasVindas=function(){popTags();$("svalor").value="";$("d-saldo").showModal();};
 document.querySelectorAll("[data-abre]").forEach(function(b){b.onclick=function(){
   if(b.dataset.abre==="d-lanc")$("data").value=hoje();
   if(b.dataset.abre==="d-fixo")$("fini").value=hoje();
+  if(b.dataset.abre==="d-tags")renderTagsLista();
   $(b.dataset.abre).showModal();};});
 document.querySelectorAll(".sheet").forEach(function(d){
   d.onclick=function(e){if(e.target===d)d.close();};
@@ -289,7 +376,7 @@ render();
 }
 
 /* ---- Conta (servidor) ---- */
-var TK="cf:token",TOKEN=null,modo="login",renderAtual=null;
+var TK="cf:token",TOKEN=null,modo="login",renderAtual=null,novaConta=false,mostrarBoasVindas=null;
 try{TOKEN=localStorage.getItem(TK);}catch(e){}
 function $(id){return document.getElementById(id);}
 async function api(acao,corpo,tk){
@@ -304,6 +391,7 @@ async function abrir(){
   var me=await api("eu");
   $("auth").hidden=true;$("app").hidden=false;
   iniciar(me.nome,me.dados);
+  if(novaConta){novaConta=false;if(mostrarBoasVindas)mostrarBoasVindas();}
 }
 function mostraLogin(){
   TOKEN=null;try{localStorage.removeItem(TK);}catch(e){}
@@ -330,6 +418,7 @@ $("ok").onclick=async function(){
     if(senha!==$("usenha2").value){e.textContent=t("passwordMismatch");return;}
   }
   $("ok").disabled=true;
+  novaConta=modo==="cria";
   try{var r=await api(modo==="cria"?"registrar":"entrar",{nome:nome,senha:senha});guardaToken(r.token);await abrir();}
   catch(x){e.textContent=x.message;}
   $("ok").disabled=false;
