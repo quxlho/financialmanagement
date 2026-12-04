@@ -1,1 +1,3 @@
-https://financialmanagement-seven.vercel.app its a free, open-source and safe website to manage your money, there you can add income and expense money or a recorre income/expense
+A free, open-source, and secure platform for managing your personal finances. Easily track your income and expenses, create recurring transactions, and keep your finances organized — all in one place.
+
+🌐 Website: https://financialmanagement-seven.vercel.app
